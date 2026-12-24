@@ -123,3 +123,28 @@ dialog::backdrop{background:#040623bd;backdrop-filter:blur(6px)}
  main{padding:14px;grid-template-columns:minmax(0,1fr) 280px}
  #tasks{gap:4px}#tasks button{padding:6px}#companion{padding:10px}
 }
+#lifeBar,#watch{display:flex;align-items:center;gap:8px}
+#lifeBar{margin:0 0 14px;flex-wrap:wrap}
+#rhythm,#caption,#pages small{color:var(--a);font-size:14px;margin-right:auto}
+#pages progress{--bar:var(--a);width:100%}
+#pages h3{border-top:1px solid var(--line);padding-top:1em;color:var(--a);font-size:15px}
+#pages p{line-height:1.85;color:#d3d7f1}
+#watch{display:none}
+.immersive main,.immersive section,.immersive article{margin:0;padding:0;border:0;border-radius:0;display:block;max-width:none;width:100%}
+.immersive main>:not(section),.immersive aside,.immersive article>:not(#sky),.immersive #hint,.immersive #mood{display:none}
+.immersive #sky{position:fixed;inset:0;height:100dvh;z-index:20}
+.immersive #watch{display:flex;position:absolute;left:5%;right:5%;top:5%;z-index:9}
+#watch time{font-size:clamp(22px,4vw,52px);font-weight:300;letter-spacing:.04em}
+#caption{padding-left:1vw}
+.immersive #pet{width:min(72vw,64vh)}
+#sky[data-act="雀跃"] #pet svg{animation:hop 2.4s infinite}
+#sky:is([data-act="撒娇"],[data-act="等你回家"]) #pet svg{animation:nuzzle 3s infinite}
+#sky[data-act="观星"] .gaze{translate:0 -5px}
+#sky[data-act="观星"] #pet svg{rotate:-9deg}
+#sky[data-act="伸懒腰"] #pet svg{animation:stretch 6s infinite;transform-origin:50% 75%}
+#sky[data-mood="sad"] .eyes{scale:1 .65;transform-origin:center}
+#sky[data-mood="hungry"] .gaze{translate:0 4px}
+@keyframes hop{0%,48%,100%{translate:0 0}22%{translate:0 -12%;rotate:6deg}40%{scale:1.08 .94}}
+@keyframes nuzzle{25%{rotate:-8deg}75%{rotate:8deg}}
+@keyframes stretch{30%{scale:.93 1.11}55%{scale:1.07 .94}}
+@media(prefers-reduced-motion:reduce){#sky #pet svg{animation:none!important}}

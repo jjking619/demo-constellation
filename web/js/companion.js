@@ -78,8 +78,9 @@ function createCompanion(){
       reply('记忆簿已经更新。',false)
     }
     $('forget').onclick=()=>{
-      if(!confirm('清空当前星灵的称呼、喜好、约定、心情和相遇记录？养成进度和藏品会保留。'))return
+      if(!confirm('清空当前星灵的称呼、喜好、约定、心情、相遇记录、日记及习惯？养成进度和藏品会保留。'))return
       stopVoice()
+      eventForPet('清空')
       delete p.memory
       log.replaceChildren()
       input.value=''
@@ -180,7 +181,9 @@ function createCompanion(){
     lastTouch=Date.now()
     updateMood()
     line(text,true)
+    eventForPet('聊天')
     reply(answer(text))
+    save()
   }
   $('talk').onsubmit=e=>{e.preventDefault();send(input.value);input.value=''}
   $('suggest').onclick=e=>{if(e.target.tagName==='BUTTON')send(e.target.textContent)}
@@ -255,6 +258,8 @@ function createCompanion(){
     if(state!=='idle'||now<nextPrompt||now-lastReply<30000||now-lastTouch<9000)return
     const m=memo()
     const prompts=[role()[3]]
+    if(lifeMode==='等你回家')prompts.push('这个点我们常常在一起，今天也陪你看星星。')
+    if(lifeMode==='撒娇')prompts.push('我挪过来一点，你摸摸我的头好不好？')
     if(m.wish)prompts.push('你让我记住「'+m.wish+'」，有新进展吗？')
     if(m.like)prompts.push('今天有时间享受一下你喜欢的'+m.like+'吗？')
     if(m.feeling&&!['好多了','很开心'].includes(m.feeling))prompts.push('刚才你说'+m.feeling+'，现在好些了吗？')

@@ -1,5 +1,7 @@
 """Single-device save slot. Transactions prevent stale browser snapshots winning."""
 import json
+import life
+from datetime import datetime
 import math
 import os
 import sqlite3
@@ -14,6 +16,7 @@ def init():
     DATA.mkdir(parents=True, exist_ok=True, mode=0o700)
     FILE.touch(mode=0o600, exist_ok=True)
     with closing(sqlite3.connect(FILE)) as conn, conn:
+        life.init(conn)
         conn.execute("""CREATE TABLE IF NOT EXISTS island (
             slot INTEGER PRIMARY KEY CHECK(slot=1), revision INTEGER NOT NULL,
             state TEXT NOT NULL, updated TEXT DEFAULT CURRENT_TIMESTAMP)""")
@@ -24,7 +27,10 @@ def read():
         row = conn.execute("SELECT revision,state FROM island WHERE slot=1").fetchone()
     if row is None:
         return {"revision": 0, "state": None}
-    return {"revision": row[0], "state": json.loads(row[1])}
+    state=json.loads(row[1])
+    for pet in state['pets'].values():
+        life.advance(pet,int(datetime.now().timestamp()*1000))
+    return {"revision": row[0], "state": state}
 
 
 def number(value, maximum):
@@ -67,4 +73,33 @@ def write(data):
         else:
             row = conn.execute("""UPDATE island SET revision=revision+1,state=?,
                 updated=CURRENT_TIMESTAMP WHERE slot=1 AND revision=?""", (encoded, revision))
-        return revision + 1 if row.rowcount else None
+        if not row.rowcount:
+            return None
+        now=datetime.now()
+        pets=data['state']['pets']
+        life.record(conn,data.get('events',[]),pets,now)
+        for k,p in pets.items():
+            life.daily(conn,k,p,now)
+        return revision+1
+
+
+def observe(journal=False, background=False):
+    now=datetime.now()
+    with closing(sqlite3.connect(FILE)) as c, c:
+        c.execute('BEGIN IMMEDIATE' if background else 'BEGIN')
+        row=c.execute('SELECT state FROM island WHERE slot=1').fetchone()
+        if not row:
+            return {}
+        state=json.loads(row[0])
+        result={}
+        for k,p in state['pets'].items():
+            if background:
+                life.daily(c,k,p,now)
+            result[k]=life.profile(c,k,p,now)
+            if journal:
+                result[k]['pages']=life.history(c,k)
+        # Deterministic elapsed time is not a user edit. Keep the CAS revision.
+        if background and state['pets']:
+            c.execute('UPDATE island SET state=? WHERE slot=1',(json.dumps(state,ensure_ascii=False),))
+        return result
+

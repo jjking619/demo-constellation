@@ -9,9 +9,10 @@
 <body>
 <main>
 <header><strong>✧ 星灵岛</strong><div class="row"><a id="aquarium" href="index.html">星座鱼缸</a><a id="gallery" href="hologram.html">展示厅</a><button onclick="book()">我的图鉴</button></div></header>
+<div id="lifeBar"><span id="rhythm">✦ 星灵岛</span><button onclick="diary()">星灵日记</button><button onclick="immerse()">沉浸陪伴</button></div>
 <section>
 <article>
-<div id="sky">
+<div id="sky"><div id="watch"><time id="clock"></time><span id="caption"></span><button onclick="immerse()">退出陪伴</button></div>
 <svg id="land" viewBox="0 0 720 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs>
  <radialGradient id="halo"><stop stop-color="#ffeaaa" stop-opacity=".55"/><stop offset="1" stop-color="#ffc792" stop-opacity="0"/></radialGradient>
@@ -78,6 +79,7 @@
 <script src="js/games.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/companion.js"></script>
+<script src="js/life.js"></script>
 <script src="js/pet.js"></script>
 </body>
 </html>

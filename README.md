@@ -4,6 +4,28 @@
 
 项目包含三个独立的单页应用，使用原生 HTML、CSS、SVG 和 Canvas，无需安装前端依赖。已在 Quectel Pi M2 的 Chromium 上进行网页测试。运行养成游戏无需摄像头、麦克风或棱镜。
 
+## V5.0 陪伴模式
+
+用 Python 服务打开星灵岛，点击「星灵日记」查看最近 30 篇日记和性格。游戏、摸摸、聊天、探索领奖分别提升活泼、依恋、好奇和勇气，亲密沿用养成数值。行为按性格权重、饱食、能量、时段和互动习惯选择。近 30 天内同一小时有至少 3 个互动日才会形成习惯。点击「沉浸陪伴」隐藏面板，按 Esc 或点退出返回。
+
+后台每 5 分钟更新所有星灵的数值，按板端日期建日记，读取时补算时间。关机期间不生成日记。浏览器每 15 秒查询行为，主动对话、动画和提醒需要保持网页打开。日记按星灵、日期、小时记录互动类型及次数，不保存对话原文。记忆簿清空会删除这只星灵的日记、习惯和基于事件的性格增长，保留养成进度。纯静态预览不含后台功能。
+
+### M2 开机自启（可选）
+
+适用于 pi 用户、项目目录 /home/pi/demo-constellation。先完成下方模型安装并停止占用 8765 的旧进程。在项目根目录执行以下命令，启用后无需手动启动。异常退出 4 秒后重启，连续失败会限流。ADB 重连后仍需转发端口。
+
+```bash
+chmod +x start.sh
+sudo install -m 644 astral-island.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now astral-island
+sudo systemctl status astral-island
+# 查看日志
+sudo journalctl -u astral-island -n 30
+# 如需关闭自启并停止服务
+# sudo systemctl disable --now astral-island
+```
+
 ## 项目结构与启动模式
 
 - `web/` 包含三个入口。星灵岛的样式位于 `css/pet.css`，`js/` 分别处理养成、绘制、小游戏、陪伴、语音和存档同步。
@@ -20,7 +42,7 @@
 以 M2 上的 pi 用户执行。首次安装需要下载 Python 依赖和两个模型包，运行时不需要互联网。已验证的环境为 ARM64 Debian、Python 3.10.15、curl、tar、bzip2、sha256sum。安装脚本把虚拟环境和模型放在用户目录 `~/.local/share/demo-constellation` 下。如果已安装并已进入项目目录，只需最后一行。
 
 ```bash
-git clone -b feature/offline-companion https://github.com/jjking619/demo-constellation.git
+git clone -b feature/island-v5 https://github.com/jjking619/demo-constellation.git
 cd demo-constellation
 PYTHON="$HOME/.pyenv/versions/3.10.15/bin/python" sh install.sh
 sh start.sh
@@ -40,14 +62,14 @@ adb forward tcp:8765 tcp:8765
 - 试试「我叫小安」「我喜欢摄影」「记住周末去露营」「你还记得什么」。每只星灵单独记录称呼、喜好、约定、最近心情、相遇天数和最近带回的藏品。「记忆簿」可修改或清空，清空记忆不会清除养成进度。
 - 「我有点累」「你是谁」「陪我玩」会得到当前伙伴的性格化回复。「喂食」「摸摸」「睡觉」「醒醒」会实际改变养成状态。「去探索」打开目的地面板。识别可能出现同音字，专有名称可用文字更正。
 - 主动陪伴默认开启。页面在前台、星灵清醒时，会根据状态提示，空闲约 35 秒主动聊天，普通话题间隔至少 3 分钟。可以关闭主动陪伴。休息提醒单独设置，例如「二十五分钟后提醒我休息」。页面关闭时无法通知，重新打开后检查是否到期。
-- 已安装好模型后可以断开外网测试。服务启动方式为前台进程，重启 M2 后重新运行 `sh start.sh`，并重新配置 ADB 转发。
+- 已安装好模型后可以断开外网测试。服务启动方式为前台进程，未配置自启时重启 M2 后重新运行 `sh start.sh`，并重新配置 ADB 转发。
 
 ## 快速启动（仅网页和文字交流）
 
 在电脑或开发板终端执行以下命令。需要 Git 和 Python 3。
 
 ```bash
-git clone -b feature/offline-companion https://github.com/jjking619/demo-constellation.git
+git clone -b feature/island-v5 https://github.com/jjking619/demo-constellation.git
 cd demo-constellation
 python3 -m http.server 8765 --bind 127.0.0.1 --directory web
 ```
