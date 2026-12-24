@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>星潮 · 每日星座鱼缸</title>
+<style>
+  * { box-sizing: border-box }
+  :root { --ink: #eaf5f3; --mute: #a4b9c9; --line: #ffffff20; --glow: #64e6da }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 42% 0%, #142236, #090e19 68%); color: var(--ink); font: 15px/1.65 system-ui, sans-serif }
+  main { width: min(1200px, calc(100% - 48px)); margin: auto; padding: 34px 0 24px }
+  header, footer, .tank-top, .tank-bottom, .panel-label { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 22px }
+  .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 650; letter-spacing: .12em }
+  .brand i { color: var(--glow); font-style: normal; font-size: 27px }
+  .mono { font: 11px/1.5 ui-monospace, Consolas, monospace; letter-spacing: .14em; color: var(--mute) }
+  .intro { margin: 32px 0 23px }
+  .intro .mono, .panel-label span:first-child { color: var(--glow) }
+  h1 { font-size: clamp(30px, 5vw, 52px); letter-spacing: .07em; font-weight: 550; line-height: 1.18; margin: 8px 0 }
+  p { margin: 0 }
+  .intro p, footer { color: var(--mute) }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 325px); gap: 16px; align-items: stretch }
+  .tank, .panel { border: 1px solid var(--line); border-radius: 20px; overflow: hidden }
+  .tank { position: relative; min-height: 420px; display: flex; flex-direction: column; justify-content: space-between; isolation: isolate; background: #070e20 }
+  canvas { position: absolute; width: 100%; height: 100%; inset: 0; z-index: -1 }
+  .tank-top, .tank-bottom { padding: 18px 20px; flex-wrap: wrap }
+  .tank-bottom { background: linear-gradient(transparent, #050a17e8) }
+  .tank-top .mono::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 12px var(--glow); margin-right: 8px }
+  button { background: #101927e8; color: var(--ink); border: 1px solid var(--line); border-radius: 9px; font: inherit; cursor: pointer }
+  button:hover { border-color: var(--glow) }
+  button:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px }
+  button[aria-pressed="true"] { border-color: var(--glow); color: var(--glow); background: #182638 }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px }
+  .tools button { padding: 5px 9px; font-size: 12px }
+  .tools a { padding: 5px 9px; font-size: 12px; color: var(--ink); background: #101927e8; border: 1px solid var(--line); border-radius: 9px; text-decoration: none }
+  .tools a:hover, .tools a:focus-visible { border-color: var(--glow); outline: none }
+  .panel { background: #111a2aae; padding: 21px }
+  .identity { display: flex; gap: 14px; align-items: center; margin: 20px 0 16px }
+  .glyph { color: var(--glow); display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--line); border-radius: 16px; background: #080f20; font-size: 31px; font-family: "Segoe UI Symbol", sans-serif }
+  h2 { margin: 0; font-size: 25px; letter-spacing: .06em }
+  #message { color: #d3dfe9; min-height: 3.3em }
+  .metrics { display: grid; gap: 10px; margin: 17px 0 }
+  .metric { display: grid; grid-template-columns: 35px 1fr 30px; gap: 8px; align-items: center; font-size: 12px; color: var(--mute) }
+  meter { width: 100%; height: 8px; appearance: none; background: #223248; border-radius: 10px }
+  meter::-webkit-meter-bar { background: #223248; border: 0; border-radius: 10px }
+  meter::-webkit-meter-optimum-value { background: var(--glow); border-radius: 10px }
+  meter::-moz-meter-bar { background: var(--glow); border-radius: 10px }
+  .lucky { padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--mute) }
+  .lucky strong { color: var(--glow); font-weight: 600 }
+  .selector { margin-top: 20px }
+  .signs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; margin-top: 8px }
+  .signs button { padding: 8px 2px; font-size: 12px; color: #d3dfe9 }
+  .signs span { display: block; font-size: 21px; line-height: 1.3; font-family: "Segoe UI Symbol", sans-serif }
+  footer { margin-top: 22px; font-size: 12px; flex-wrap: wrap }
+  .tank:fullscreen { border-radius: 0; border: 0 }
+  .prism-view { position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: center }
+  .prism-view[hidden] { display: none }
+  .prism-view canvas { position: static; width: 100%; height: 100%; z-index: auto }
+  .prism-exit { position: absolute; right: 16px; bottom: 16px; padding: 9px 14px; z-index: 1; opacity: .72 }
+  .prism-exit:hover, .prism-exit:focus-visible { opacity: 1 }
+  @media (max-width: 760px) {
+    main { width: calc(100% - 28px); padding-top: 18px }
+    .layout { grid-template-columns: 1fr }
+    .tank { min-height: clamp(315px, 66vw, 440px) }
+    .signs { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+    .tank-top, .tank-bottom { padding: 12px }
+  }
+  @media (max-width: 370px) { .signs { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true">✧</i>星潮 <span class="mono">ASTRAL TIDE</span></div>
+    <time id="today" class="mono"></time>
+  </header>
+  <section class="intro">
+    <span class="mono">CELESTIAL AQUARIUM / 01</span>
+    <h1>每日星座鱼缸</h1>
+    <p>选一颗星，让今天的运势在水里游动。</p>
+  </section>
+  <div class="layout">
+    <section class="tank" id="tank" aria-label="星潮鱼缸">
+      <canvas aria-hidden="true"></canvas>
+      <div class="tank-top"><span class="mono" id="tankLabel">LIVE TANK</span><span class="mono" id="modeLabel">AQUARIUM</span></div>
+      <div class="tank-bottom">
+        <span class="mono" id="water"></span>
+        <div class="tools">
+          <a id="island" href="./pet.html">星灵养成</a>
+          <a id="gallery" href="./hologram.html">星座展示厅</a>
+          <button type="button" id="prism" aria-pressed="false">棱镜预览</button>
+          <button type="button" id="pause" aria-pressed="false">暂停游动</button>
+          <button type="button" id="full">全屏</button>
+        </div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="signName" aria-live="polite">
+      <div class="panel-label mono"><span>今日运势</span><span>DAILY READING</span></div>
+      <div class="identity">
+        <div class="glyph" id="glyph" aria-hidden="true"></div>
+        <div><h2 id="signName"></h2><p class="mono" id="signEn"></p></div>
+      </div>
+      <p id="message"></p>
+      <div class="metrics" id="metrics"></div>
+      <div class="lucky">幸运色 <strong id="color"></strong>　·　幸运数字 <strong id="number"></strong></div>
+    </section>
+  </div>
+  <section class="selector" aria-labelledby="selector-title">
+    <div class="mono" id="selector-title">选择星座 / ZODIAC SELECTOR</div>
+    <div class="signs" id="signs"></div>
+  </section>
+  <footer><span>运势由本地日期与星座生成，仅供娱乐。</span><span id="status" role="status">棱镜预览提供四向画面，悬浮成像需要光学装置。</span></footer>
+</main>
+<div class="prism-view" id="prismView" hidden role="dialog" aria-label="四面棱镜投影">
+  <canvas id="prismCanvas" aria-label="四方向鱼缸画面，中心放置棱镜"></canvas>
+  <button type="button" class="prism-exit" id="prismExit">退出棱镜模式</button>
+</div>
+<script>
+  'use strict';
+  const signs = [
+    ['白羊','Aries','♈','珊瑚红',8], ['金牛','Taurus','♉','海藻绿',145],
+    ['双子','Gemini','♊','琥珀金',42], ['巨蟹','Cancer','♋','月影蓝',207],
+    ['狮子','Leo','♌','日落橙',27], ['处女','Virgo','♍','青瓷绿',166],
+    ['天秤','Libra','♎','暮粉',326], ['天蝎','Scorpio','♏','暗星紫',277],
+    ['射手','Sagittarius','♐','电光蓝',221], ['摩羯','Capricorn','♑','松石青',184],
+    ['水瓶','Aquarius','♒','冰川蓝',195], ['双鱼','Pisces','♓','雾紫',257]
+  ];
+  const openings = ['今天适合把注意力收回到自己身上。','小小的变化，也能打破惯性。','今天不用急着给所有事一个答案。','你的灵感可能藏在日常的小事里。','今天适合给计划留一点空白。','放慢半拍，你可能会看到新的选择。'];
+  const prompts = ['试着把最想完成的事写成一句话。','把一个大目标拆成今天就能做的小动作。','给一个想念的人发条短消息。','试着走一条不常走的路，留意沿途的颜色。','给自己留十分钟，做一件没有任务感的事。','选一件已经开始的小事，把它做完。'];
+  const $ = id => document.getElementById(id);
+  const tank = $('tank');
+  const canvas = tank.querySelector('canvas');
+  let ctx = canvas.getContext('2d');
+  const prismView = $('prismView');
+  const prismCanvas = $('prismCanvas');
+  const prismCtx = prismCanvas.getContext('2d');
+  const prismSource = document.createElement('canvas');
+  prismSource.width = prismSource.height = 512;
+  const prismSourceCtx = prismSource.getContext('2d');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const signParam = new URLSearchParams(location.search).get('sign');
+  let selected = /^(?:[0-9]|1[01])$/.test(signParam) ? Number(signParam) : 0, dateKey = '', state, prism = false, paused = motion.matches;
+  let width = 0, height = 0, elapsed = 0, previous = null, frame = null;
+  const dateId = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  function random(seed) {
+    return () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  }
+  function fortune(key, index) {
+    const seed = [...`${key}/${index}`].reduce((value, char) => Math.imul(value ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261);
+    const next = random(seed);
+    const scores = Array.from({length: 3}, () => 55 + Math.floor(next() * 45));
+    const pick = list => list[Math.floor(next() * list.length)];
+    return {seed, hue: signs[index][4], scores, message: pick(openings) + pick(prompts), number: 1 + Math.floor(next() * 9)};
+  }
+  const buttons = signs.map(([name, en, glyph], i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = glyph;
+    button.append(icon, `${name}座`);
+    button.addEventListener('click', () => { selected = i; update(new Date()); });
+    $('signs').append(button);
+    return button;
+  });
+  const metrics = ['能量','关系','专注'].map(label => {
+    const row = document.createElement('div');
+    row.className = 'metric';
+    const meter = document.createElement('meter');
+    meter.max = 100;
+    meter.setAttribute('aria-label', label);
+    const value = document.createElement('span');
+    value.setAttribute('aria-hidden','true');
+    row.append(label, meter, value);
+    $('metrics').append(row);
+    return {meter, value};
+  });
+  function update(date) {
+    dateKey = dateId(date);
+    $('today').dateTime = dateKey;
+    $('today').textContent = dateKey.replaceAll('-', '.');
+    const [name, en, glyph, color] = signs[selected];
+    $('island').href = './pet.html?sign=' + selected;
+    $('gallery').href = './hologram.html?sign=' + selected;
+    const data = fortune(dateKey, selected);
+    const next = random(data.seed);
+    state = {
+      ...data,
+      stars: Array.from({length: 95}, () => [next(), next(), next()]),
+      fish: Array.from({length: 8}, (_, i) => ({
+        y: .29 + i * .062 + next() * .045, phase: next(), size: i === 1 ? 1.45 : .4 + next() * .52,
+        direction: i % 3 ? 1 : -1, speed: .75 + next() * .45
+      }))
+    };
+    document.documentElement.style.setProperty('--glow', `hsl(${data.hue} 85% 74%)`);
+    $('signName').textContent = `${name}座`;
+    $('signEn').textContent = en.toUpperCase();
+    $('glyph').textContent = glyph;
+    $('message').textContent = data.message;
+    $('color').textContent = color;
+    $('number').textContent = data.number;
+    $('water').textContent = `WATER FLOW / ${data.scores[0]}%`;
+    metrics.forEach(({meter, value}, i) => { meter.value = data.scores[i]; value.textContent = data.scores[i]; });
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === selected)));
+    draw();
+  }
+  function fish(x, y, scale, hue, turn, time) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale * turn, scale);
+    ctx.rotate(.10 * Math.sin(time));
+    const tail = Math.cos(time * 5) * 7;
+    const paint = ctx.createLinearGradient(-40, 20, 33, -16);
+    paint.addColorStop(0, `hsla(${hue + 36},90%,58%,.26)`);
+    paint.addColorStop(.58, `hsl(${hue},85%,51%)`);
+    paint.addColorStop(1, `hsl(${hue - 18},95%,83%)`);
+    ctx.fillStyle = paint;
+    ctx.strokeStyle = `hsla(${hue},95%,82%,.75)`;
+    ctx.lineWidth = .65;
+    ctx.shadowColor = `hsl(${hue},90%,56%)`;
+    ctx.shadowBlur = 17;
+    ctx.beginPath();
+    ctx.moveTo(-20, 0);
+    ctx.bezierCurveTo(-40, -7, -47, -21 + tail, -60, -26 + tail);
+    ctx.quadraticCurveTo(-45, -3, -60, 24 - tail);
+    ctx.bezierCurveTo(-45, 17 - tail, -38, 6, -20, 0);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-30, 0);
+    ctx.bezierCurveTo(-11, -9, -6, -18, 8, -23);
+    ctx.quadraticCurveTo(8, -14, 14, -10);
+    ctx.quadraticCurveTo(30, -8, 39, 0);
+    ctx.bezierCurveTo(27, 15, -3, 18, -30, 0);
+    ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.moveTo(13, 4);
+    ctx.quadraticCurveTo(2, 22, -15, 17);
+    ctx.lineTo(1, 4);
+    ctx.stroke();
+    ctx.fillStyle = '#091528';
+    ctx.beginPath(); ctx.arc(27, -2, 2.1, 0, 2 * Math.PI); ctx.fill();
+    ctx.restore();
+  }
+  function draw() {
+    if (!ctx || !state || !width || !height) return;
+    const {hue, stars, scores} = state;
+    const w = width, h = height;
+    const t = elapsed * .001;
+    const water = ctx.createRadialGradient(w * .47, h * .22, 8, w * .5, h * .39, Math.max(w * .7, h * .9));
+    water.addColorStop(0, `hsl(${hue},52%,17%)`);
+    water.addColorStop(.57, `hsl(${(hue + 17) % 360},53%,9%)`);
+    water.addColorStop(1, '#050815');
+    ctx.fillStyle = water;
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 9; i++) {
+      const x = w * (.12 + i * .093), drift = Math.sin(t * .35 + i) * w * .028;
+      const depth = h * (.55 + .17 * Math.sin(i * 2));
+      const glow = ctx.createLinearGradient(0, h * .10, 0, depth);
+      glow.addColorStop(0, `hsla(${(hue + i * 5) % 360},86%,67%,.19)`);
+      glow.addColorStop(1, `hsla(${hue},86%,67%,0)`);
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.moveTo(x, h * .13);
+      ctx.lineTo(x + w * .025, h * .13);
+      ctx.lineTo(x + drift - w * .12, depth);
+      ctx.lineTo(x + drift - w * .22, depth);
+      ctx.fill();
+    }
+    for (const [x, y, size] of stars) {
+      const cy = .12 + ((y - t * (.007 + size * .009)) % 1 + 1) % 1 * .79;
+      ctx.fillStyle = `hsla(${hue},78%,82%,${.16 + size * .32})`;
+      ctx.beginPath(); ctx.arc(x * w, cy * h, .45 + size * 1.25, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    for (let i = 0; i < 4; i++) {
+      ctx.strokeStyle = `hsla(${hue},86%,75%,${.23 - i * .04})`;
+      ctx.beginPath();
+      for (let x = 0; x <= w + 4; x += 4) {
+        const y = h * .14 + i * 5 + 3 * Math.sin(x / 40 - t + i) + 4 * Math.sin(x / 87 + t * .6);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    for (let i = 0; i < 24; i++) {
+      const x = w * (i / 23), base = h * (.88 + Math.sin(i * 2) * .029);
+      const length = h * (.035 + Math.pow((i % 7) / 7, 2) * .14);
+      ctx.strokeStyle = `hsla(${hue},65%,53%,${.12 + (i % 5) * .026})`;
+      ctx.beginPath(); ctx.moveTo(x, base);
+      ctx.quadraticCurveTo(x + 24 * Math.sin(i + t * .7), base - length * .5, x + 17 * Math.cos(i + t * .55), base - length);
+      ctx.stroke();
+    }
+    state.fish.forEach(({y, phase, size, direction, speed}, i) => {
+      const track = (phase + t * (.019 + scores[0] * .00033) * speed) % 1;
+      const x = direction === 1 ? track : 1 - track;
+      fish(x * (w + 180) - 90, h * y + Math.sin(t * 1.48 + i) * h * .032,
+        size * Math.min(1.48, Math.max(.65, w / 530)), hue + (i - 3) * 8, direction, t + i);
+    });
+    if (prism) drawPrism();
+  }
+  function drawPrism() {
+    if (!prismCtx || !prismSourceCtx || !state) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = window.innerWidth, h = window.innerHeight;
+    if (prismCanvas.width !== Math.round(w * dpr) || prismCanvas.height !== Math.round(h * dpr)) {
+      prismCanvas.width = Math.round(w * dpr);
+      prismCanvas.height = Math.round(h * dpr);
+    }
+    prismCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    prismCtx.fillStyle = '#000';
+    prismCtx.fillRect(0, 0, w, h);
+    prismSourceCtx.clearRect(0, 0, 512, 512);
+    const previousCtx = ctx;
+    ctx = prismSourceCtx;
+    const t = elapsed * .001;
+    state.stars.slice(0, 35).forEach(([x, y, size]) => {
+      ctx.fillStyle = `rgba(160,225,255,${.12 + size * .3})`;
+      ctx.beginPath(); ctx.arc(x * 512, y * 512, .4 + size, 0, Math.PI * 2); ctx.fill();
+    });
+    state.fish.forEach(({y, phase, size, direction, speed}, i) => {
+      const track = (phase + t * (.019 + state.scores[0] * .00033) * speed) % 1;
+      const x = direction === 1 ? track : 1 - track;
+      fish(x * 600 - 44, 512 * y + Math.sin(t * 1.48 + i) * 16,
+        size * 1.3, state.hue + (i - 3) * 8, direction, t + i);
+    });
+    ctx = previousCtx;
+    const side = Math.floor(Math.min(w, h) * .31);
+    const cx = w / 2, cy = h / 2;
+    // Each picture faces the central, unlit square beneath a four-sided pyramid.
+    for (const [x, y, rotation] of [
+      [cx, cy - side, Math.PI],
+      [cx + side, cy, -Math.PI / 2],
+      [cx, cy + side, 0],
+      [cx - side, cy, Math.PI / 2]
+    ]) {
+      prismCtx.save();
+      prismCtx.translate(x, y);
+      prismCtx.rotate(rotation);
+      prismCtx.drawImage(prismSource, -side / 2, -side / 2, side, side);
+      prismCtx.restore();
+    }
+    prismCtx.strokeStyle = '#34424d';
+    prismCtx.lineWidth = 1;
+    prismCtx.strokeRect(cx - side / 2, cy - side / 2, side, side);
+  }
+  async function closePrism() {
+    prism = false;
+    prismView.hidden = true;
+    $('prism').setAttribute('aria-pressed', 'false');
+    $('modeLabel').textContent = 'AQUARIUM';
+    if (document.fullscreenElement === prismView) await document.exitFullscreen();
+    $('prism').focus();
+  }
+  function animate(now) {
+    if (previous !== null) elapsed += Math.min(50, now - previous);
+    previous = now;
+    draw();
+    frame = requestAnimationFrame(animate);
+  }
+  function syncMotion() {
+    if (paused && frame !== null) {
+      cancelAnimationFrame(frame);
+      frame = previous = null;
+    } else if (!paused && ctx && frame === null) {
+      frame = requestAnimationFrame(animate);
+    }
+    $('pause').setAttribute('aria-pressed', String(paused));
+    $('tankLabel').textContent = paused ? 'STILL TANK' : 'LIVE TANK';
+  }
+  function checkDate() {
+    const now = new Date();
+    if (dateId(now) !== dateKey) update(now);
+  }
+  if (ctx) {
+    new ResizeObserver(() => {
+      ({width, height} = canvas.getBoundingClientRect());
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }).observe(tank);
+  } else {
+    $('status').textContent = '此浏览器无法绘制鱼缸；仍可查看每日运势。';
+    $('prism').disabled = $('pause').disabled = true;
+  }
+  $('prism').addEventListener('click', async () => {
+    if (!prismCtx) return;
+    prism = true;
+    prismView.hidden = false;
+    $('prism').setAttribute('aria-pressed', 'true');
+    $('modeLabel').textContent = 'FOUR-SIDED PRISM';
+    draw();
+    try { await prismView.requestFullscreen(); } catch (_) { /* Fixed overlay still fills the page. */ }
+  });
+  $('prismExit').addEventListener('click', closePrism);
+  window.addEventListener('resize', () => { if (prism) drawPrism(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && prism) closePrism(); });
+  $('pause').addEventListener('click', () => { paused = !paused; syncMotion(); });
+  motion.addEventListener('change', event => { paused = event.matches; syncMotion(); });
+  document.addEventListener('fullscreenchange', () => {
+    if (prism && document.fullscreenElement !== prismView) closePrism();
+    $('full').textContent = document.fullscreenElement === tank ? '退出全屏' : '全屏';
+    $('status').textContent = '棱镜模式为四向投影画面，请将四面棱镜放在屏幕中心。';
+  });
+  $('full').addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement === tank) await document.exitFullscreen();
+      else if (document.fullscreenEnabled) await tank.requestFullscreen();
+      else throw new Error('Fullscreen unavailable');
+    } catch (error) {
+      console.warn('Fullscreen unavailable', error);
+      $('modeLabel').textContent = '全屏不可用';
+      $('status').textContent = '当前浏览器无法进入全屏，可在普通窗口继续观看。';
+    }
+  });
+  document.addEventListener('visibilitychange', checkDate);
+  setInterval(checkDate, 1000);
+  checkDate();
+  syncMotion();
+  if (new URLSearchParams(location.search).has('prism')) $('prism').click();
+</script>
+</body>
+</html>
