@@ -4,6 +4,13 @@
 
 项目包含三个独立的单页应用，使用原生 HTML、CSS、SVG 和 Canvas，无需安装前端依赖。已在 Quectel Pi M2 的 Chromium 上进行网页测试。运行养成游戏无需摄像头、麦克风或棱镜。
 
+## 项目结构与启动模式
+
+- `web/` 包含三个入口。星灵岛的样式位于 `css/pet.css`，`js/` 分别处理养成、绘制、小游戏、陪伴、语音和存档同步。
+- `backend/server.py` 提供网页和本机 API，`storage.py` 管理 SQLite，`speech.py` 负责离线识别和合成。
+- 在项目根目录运行 `python3 backend/server.py 8765 --text-only` 可仅用 Python 标准库体验共享存档和文字互动。请用同一用户运行各模式，确保数据目录一致。
+- 完整版使用下方安装步骤。纯静态预览仅使用浏览器存档。三种模式任选其一。
+
 ## M2 离线语音版
 
 星灵的性格、对话意图、记忆和主动提示由本地 JavaScript 规则驱动，不调用大语言模型。M2 使用 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 的中文 Paraformer 和 MeloTTS 在 CPU 上识别和合成。12 只伙伴有各自的语气、回应和语速，合成使用同一个中文音色。
@@ -13,7 +20,7 @@
 以 M2 上的 pi 用户执行。首次安装需要下载 Python 依赖和两个模型包，运行时不需要互联网。已验证的环境为 ARM64 Debian、Python 3.10.15、curl、tar、bzip2、sha256sum。安装脚本把虚拟环境和模型放在用户目录 `~/.local/share/demo-constellation` 下。如果已安装并已进入项目目录，只需最后一行。
 
 ```bash
-git clone https://github.com/jjking619/demo-constellation.git
+git clone -b feature/offline-companion https://github.com/jjking619/demo-constellation.git
 cd demo-constellation
 PYTHON="$HOME/.pyenv/versions/3.10.15/bin/python" sh install.sh
 sh start.sh
@@ -40,9 +47,9 @@ adb forward tcp:8765 tcp:8765
 在电脑或开发板终端执行以下命令。需要 Git 和 Python 3。
 
 ```bash
-git clone https://github.com/jjking619/demo-constellation.git
+git clone -b feature/offline-companion https://github.com/jjking619/demo-constellation.git
 cd demo-constellation
-python3 -m http.server 8765 --bind 127.0.0.1
+python3 -m http.server 8765 --bind 127.0.0.1 --directory web
 ```
 
 Windows 可以将最后一行的 `python3` 换为 `py -3`。保持服务运行，在同一台设备的浏览器里打开下列页面。
@@ -58,7 +65,7 @@ Windows 可以将最后一行的 `python3` 换为 `py -3`。保持服务运行�
 若已将源码放在 M2 的 `/home/pi/demo-constellation`，无需重新克隆。在电脑终端确认 `adb devices` 只列出一台在线设备，在第一个终端启动服务。
 
 ```bash
-adb shell "cd /home/pi/demo-constellation && python3 -m http.server 8765 --bind 127.0.0.1"
+adb shell "cd /home/pi/demo-constellation && python3 -m http.server 8765 --bind 127.0.0.1 --directory web"
 ```
 
 在第二个电脑终端执行端口转发，然后用电脑浏览器打开上表中的链接。
@@ -86,7 +93,9 @@ adb forward tcp:8765 tcp:8765
 
 ## 存档与展示
 
-- 存档保存在浏览器的 localStorage，键名为 `tide.pet.v1`，兼容旧版。星粮、藏品、浮岛装饰及每日目标由所有伙伴共享。使用同一浏览器配置、协议、主机名和端口继续游戏。清除网站数据会删除进度，避免多个标签页同时操作同一存档。
+- Python 服务在 `~/.local/share/demo-constellation/island.sqlite3` 保存一个共享岛屿。可用环境变量 `ISLAND_DATA` 指定数据目录。备份时先停止服务再复制数据库。能访问该服务的浏览器共用存档，适合个人设备。
+- 升级时先用原浏览器和原地址打开星灵岛。数据库为空时会自动导入该浏览器中已有星灵的 `tide.pet.v1` 存档，原副本保留。已有板端存档时以板端为准，不合并其他浏览器的进度。静态预览继续读写浏览器副本。
+- 请等页面显示保存成功后再关闭。网络中断会自动重试。其他页面已更新存档时会提示重新载入，当前未保存的操作需重做。星粮、藏品、浮岛装饰及每日目标由所有伙伴共享。
 - 三个页面用 `?sign=0` 到 `?sign=11` 指定白羊座至双鱼座。例子为 [双子座星灵](http://127.0.0.1:8765/pet.html?sign=2) 和 [双子座星球](http://127.0.0.1:8765/hologram.html?mode=orbit&sign=2)。展示厅可用左右方向键切换形态。
 - [鱼缸四向画面](http://127.0.0.1:8765/?prism=1) 与 [腕戴光环四向画面](http://127.0.0.1:8765/hologram.html?projection=1) 提供黑底布局。按 Esc 退出。实际光学成像需另配显示屏及棱镜，并依据实物调整方向、尺寸和亮度。当前未验证实物成像。
-- 网页以本地规则处理对话。纯静态服务支持文字聊天，语音功能请改用下方离线服务。
+- 网页以本地规则处理对话。纯静态服务支持文字聊天，语音功能请改用上方离线服务。
