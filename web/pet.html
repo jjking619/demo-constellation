@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星灵岛 · 星潮</title>
+<link rel="stylesheet" href="css/pet.css">
+</head>
+<body>
+<main>
+<header><strong>✧ 星灵岛</strong><div class="row"><a id="aquarium" href="index.html">星座鱼缸</a><a id="gallery" href="hologram.html">展示厅</a><button onclick="book()">我的图鉴</button></div></header>
+<section>
+<article>
+<div id="sky">
+<svg id="land" viewBox="0 0 720 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <radialGradient id="halo"><stop stop-color="#ffeaaa" stop-opacity=".55"/><stop offset="1" stop-color="#ffc792" stop-opacity="0"/></radialGradient>
+ <linearGradient id="rock" x2="0" y2="1"><stop stop-color="#535291"/><stop offset="1" stop-color="#1e2047"/></linearGradient>
+ <linearGradient id="turf" x2="0" y2="1"><stop stop-color="#86f8f7"/><stop offset="1" stop-color="#756adc"/></linearGradient>
+ <path id="pine" d="M0 0l-9 21h5l-10 17h8l-13 22h38L6 38h8L4 21h5Z"/>
+ <g id="grove"><use href="#pine"/><use href="#pine" transform="translate(17 24) scale(.65)"/><use href="#pine" transform="translate(-21 12) scale(.8)"/></g>
+ <g id="island"><path fill="url(#rock)" d="M-160 0Q-147 47 -89 53L-49 78L-26 66L8 99L36 67L85 61L122 35L148 31L160 0Z"/><path d="M-132 11L-89 53L-50 77L-67 24L-26 66L8 99L35 21L58 64L83 21L124 32L137 6Z" fill="#151d4544"/>
+ <ellipse rx="160" ry="31" fill="url(#turf)" stroke="#aaffef" stroke-width="2"/>
+ <ellipse rx="120" ry="20" fill="#453b93" opacity=".45" stroke="#cbfff8"/>
+ <ellipse rx="84" ry="12" fill="#88edff" opacity=".65"/>
+ </g>
+</defs>
+<circle cx="500" cy="100" r="100" fill="url(#halo)"/>
+<path d="M510 67a34 34 0 1 0 22 49a31 31 0 0 1 -22 -49" fill="#fff2c6"/>
+<path d="M0 229Q70 180 120 220T235 240L370 279L550 244Q630 167 720 210V400H0" fill="#7363ab"/>
+<path d="M0 220L72 185L169 265L217 238L364 302L515 267L639 194L720 225V400H0" fill="#494784"/>
+<g fill="#33366c"><use href="#grove" x="32" y="169"/><use href="#grove" x="103" y="205"/><use href="#grove" x="618" y="201"/><use href="#grove" x="694" y="146"/>
+<path d="M0 211Q280 328 411 308T720 190V400H0"/></g>
+<path d="M0 271Q169 317 247 396L502 390Q618 272 720 274V400H0" fill="#242854"/>
+<use href="#island" transform="translate(115 146) scale(.29)"/><use href="#island" transform="translate(635 142) scale(.18)"/>
+<use href="#island" transform="translate(360 313)"/>
+<g fill="#171d42"><use href="#grove" transform="translate(92 269) scale(2.4)"/><use href="#grove" transform="translate(602 290) scale(2)"/></g>
+</svg>
+<div id="deco"></div><button id="pet" aria-label="互动"></button><span id="hint"></span><span id="mood"></span><span id="light" hidden>✦</span>
+</div>
+<div id="msg" role="status"></div><nav id="actions"></nav>
+<div id="companion" hidden>
+  <div class="row">
+    <b id="trait"></b>
+    <button id="journal">记忆簿</button>
+  </div>
+  <div id="history" role="log" aria-label="本次对话"></div>
+  <div id="suggest">
+    <button>我有点累</button><button>你还记得什么</button><button>陪我玩</button><button>帮助</button>
+  </div>
+  <form id="talk">
+    <input id="words" aria-label="对星灵说话" autocomplete="off" placeholder="试试「我叫小安」或「我喜欢摄影」" maxlength="100" required>
+    <button type="button" id="mic">说话</button>
+    <button class="hot">发送</button>
+  </form>
+  <div id="prefs">
+    <label><input type="checkbox" id="speak">M2 语音回复</label>
+    <label><input type="checkbox" id="initiative">主动陪伴</label>
+    <button id="restClock">休息提醒</button>
+  </div>
+  <div role="status" id="voiceNote"></div>
+</div>
+</article>
+<aside id="stats"></aside>
+</section>
+<div id="tasks"></div>
+<div id="go">
+<button onclick="game(0)"><svg viewBox="0 0 80 80"><path d="M12 46L75 5L38 56" fill="#ec9ab7"/><path fill="#ffdb84" d="M26 25L33 40L50 43L37 55L40 71L25 63L10 71L13 54L2 43L19 40Z"/></svg><b>捕捉流星</b><small>15 秒挑战 · 补充星粮</small></button>
+<button onclick="game(1)"><svg viewBox="0 0 80 80"><path d="M12 26L44 47L65 16L58 66L44 47L18 63" fill="none" stroke="#83deff" stroke-width="2"/><g fill="#b1f6ff"><circle cx="12" cy="26" r="5"/><circle cx="44" cy="47" r="7"/><circle cx="65" cy="16" r="5"/><circle cx="58" cy="66" r="4"/><circle cx="18" cy="63" r="4"/></g></svg><b>星座连线</b><small>点亮星图 · 加速成长</small></button>
+<button onclick="trips()"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="24" fill="#a08bfc"/><path d="M19 28Q41 44 57 23M17 41Q40 56 63 36" fill="none" stroke="#caadff" stroke-width="6"/><ellipse cx="40" cy="41" rx="38" ry="9" fill="none" stroke="#ffe9c0" stroke-width="3" transform="rotate(-25 40 41)"/></svg><b>星际探索</b><small>出发寻宝 · 装扮家园</small></button>
+</div>
+<div id="save"></div>
+</main>
+<dialog id="box"><div class="row"><h2 id="title"></h2><button onclick="box.close()">关闭</button></div><div id="body"></div></dialog>
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/art.js"></script>
+<script src="js/games.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/companion.js"></script>
+<script src="js/pet.js"></script>
+</body>
+</html>
