@@ -64,9 +64,9 @@ async function immerse(){
  }catch{} // CSS fills the viewport even in embedded browsers.
 }
 document.addEventListener('fullscreenchange',()=>{
- if(!document.fullscreenElement)document.body.classList.remove('immersive')
+ if(!document.fullscreenElement&&!document.body.classList.contains('monitor'))document.body.classList.remove('immersive')
 })
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&document.body.classList.contains('immersive'))immerse()
+ if(e.key==='Escape'&&!document.body.classList.contains('monitor')&&document.body.classList.contains('immersive'))immerse()
 })
 setInterval(()=>{if(buddy&&!document.hidden)refreshLife()},15000)

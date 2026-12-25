@@ -1,0 +1,102 @@
+body{--line:#b6d9ed21;background:radial-gradient(ellipse at 30% 0,#173347,transparent 58%),#080f1c;color:#edf6fc;min-height:100vh}
+main{max-width:1280px;padding:18px 3vw 26px}
+header{border-bottom:1px solid var(--line);padding-bottom:15px}
+header strong{display:flex;align-items:center;gap:10px;font-weight:600}
+.brand{display:grid;place-items:center;width:35px;height:35px;color:#ffdc95;font:30px serif;transform:rotate(12deg);border:1px solid #ffdc9570;border-radius:50%}
+header small,#stats small{font:11px monospace;letter-spacing:.17em;color:#8bacbf}
+header a{margin-right:12px;font-size:14px;color:#c1d4df}
+button,#words{background:#1a2c41;color:#e8f4fc;border-radius:12px;transition:background .18s,border-color .2s}
+button:hover:not(:disabled):not(#pet){border-color:var(--a);background:#28425a;color:white}
+button:focus-visible,a:focus-visible{outline:2px solid #ffeea3;outline-offset:2px}
+header button:last-child,.hot,#actions button:first-child{background:var(--a);color:#0d2030;font-weight:600}
+#lifeBar button{background:transparent;padding:6px 13px;font-size:13px;border-radius:24px}
+#rhythm{display:flex;align-items:center;gap:9px}
+#rhythm:before{content:"";width:7px;height:7px;background:#75e9c3;box-shadow:0 0 10px #75e9c3;border-radius:50%}
+article,aside,#tasks,dialog,#companion,#go button{background:#101e31}
+article,aside,dialog{border-radius:22px;box-shadow:0 20px 65px #0002}
+#vista,#dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#dust i{width:3px;height:3px;background:#fff8be;box-shadow:0 0 9px #ffd87a;animation:lift 8s ease-in-out infinite}
+@keyframes lift{0%,100%{opacity:0}55%{opacity:.9;translate:12px -40px}99%{translate:6px -74px}}
+#sky{height:clamp(365px,46vh,520px)}
+#sky #pet{width:min(64%,clamp(267px,36vh,405px));top:51%;filter:drop-shadow(0 7px 18px #80caff55)}
+#hint,#mood{background:#0a172cb8;border:1px solid #ffffff25;backdrop-filter:blur(9px)}
+#msg{color:#dbeafa;padding:12px 12px 6px}
+#actions{padding:6px 20px 16px;gap:10px}
+#actions button{padding:10px}
+#world{padding:12px 20px;gap:0;background:#15263a;border-top:1px solid var(--line)}
+#world button,#world button:nth-child(2){background:transparent;border:0;border-radius:0;padding:3px;color:#c2daeb}
+#world button+button{border-left:1px solid var(--line)}
+#world button:nth-child(2){color:#ffdf99;border-left:1px solid var(--line)}
+#companion{padding:16px 20px}
+#history{height:auto;min-height:64px}
+#history div{background:#1c3046}
+#history .mine{background:#245269}
+#stats{background:linear-gradient(145deg,#182c42,#101e31 62%)}
+#stats h2{display:flex;align-items:center;justify-content:space-between;font-weight:600;letter-spacing:.08em;margin:3px 0 12px}
+#stats em{font:28px serif;color:var(--a)}
+#bars .row span{color:#cde3ed;font:13px monospace}
+#bars p{font-size:13px;margin:12px 0}
+#bars progress{height:5px;margin:5px 0 9px}
+#bars progress::-webkit-progress-bar{background:#ffffff10}
+#dress{background:#22374b}
+#go button{border-radius:16px;padding:13px 18px;background:linear-gradient(105deg,#1a2a42,#213951)}
+#go button:nth-child(2){background:linear-gradient(105deg,#18263e,#273259)}
+#go button:nth-child(3){background:linear-gradient(105deg,#1a263b,#423250)}
+#go svg{width:66px;opacity:.92}
+#go b{color:#edf7ff}
+#go small,#tasks span,#save{color:#a5bcd1}
+#save{font:12px system-ui;letter-spacing:.04em}
+.mode{display:block;padding:16px;margin:12px 0;border:1px solid var(--line);border-radius:14px;background:#1b3048;color:white}
+.mode small{display:block;padding:5px 0 0 30px}
+.immersive #sky #pet{width:min(72vw,72vh)}
+.monitor #pet{opacity:1;pointer-events:none}
+#lens,#linkStatus{position:fixed;z-index:33;bottom:4vh;left:50%;transform:translateX(-50%);white-space:nowrap}
+#lens a{margin:0 10px;color:white}
+#lens button{margin:0 3px}
+#linkStatus{top:6vh;bottom:auto;color:#ffdf96;pointer-events:none}
+.prism #sky{background:black!important}
+.prism #sky>:not(#quad){display:none}
+#quad{position:absolute;inset:0;margin:auto;width:100vmin;height:100vmin}
+#quad div{position:absolute;width:var(--size,32vmin);left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-30vmin) scaleX(var(--flip,1));filter:drop-shadow(0 0 7px #5ddaff60)}
+#quad svg{width:100%;display:block;animation:float 5s ease-in-out infinite}
+@media(min-width:761px){main{grid-template-columns:minmax(0,1fr) clamp(290px,28vw,344px)}#stats{padding:19px 22px}#tasks{padding:14px 18px}}
+@media(max-width:760px){
+ main{padding:12px}
+ header{flex-wrap:wrap;gap:8px;margin-bottom:10px}
+ header strong{font-size:18px}header .row{gap:6px;width:100%}
+ header a{margin:0;font-size:13px}
+ header button,#lifeBar button{font-size:12px;padding:7px}
+ #lifeBar{margin:9px 0;gap:4px}
+ #rhythm{font-size:12px;gap:4px}
+ #sky{height:clamp(275px,38vh,360px)}
+ #sky #pet{width:min(64%,240px)}
+ #world,#companion,#actions{padding:10px}
+ #go button{padding:14px 2px}
+ #go b{font-size:14px}
+ #hint,#mood{font-size:12px;padding:5px 9px;top:10px}
+ #stats{margin-top:12px}
+}
+.compact main{display:flex;flex-direction:column;max-width:590px;gap:10px}
+.compact section{display:contents}
+.compact #sky{height:170px}
+.compact #sky #pet{width:145px}
+.compact #actions button{min-height:46px}
+.compact #go{display:grid;grid-template-columns:repeat(3,1fr)}
+.compact #go svg,.compact #go small,.compact header small{display:none}
+.compact header{flex-wrap:wrap}
+.compact header .row{width:100%}
+.compact header button,.compact #go button{font-size:13px;padding:9px 4px;text-align:center}
+@media(prefers-reduced-motion:reduce){#dust i,#quad svg{animation:none}}
+
+body.immersive{overflow:hidden}
+body.monitor main{padding:0}
+.monitor #sky{position:fixed;inset:0;height:100dvh}
+.monitor #watch{filter:drop-shadow(0 1px 3px #112337)}
+.prism #lens{left:8px;top:8px;bottom:auto;transform:none;display:grid;gap:3px}
+.prism #lens[hidden]{display:none}
+.prism #lens button,.prism #lens a{font-size:12px;padding:6px;margin:0;text-align:center}
+#vista{transition:translate .85s ease;scale:1.035}
+#dust{transition:translate .65s ease}
+#actions button{min-width:0;flex:1}
+@media(max-width:520px){#hint,#mood{font-size:11px;padding:4px 7px}.compact #sky{height:190px}.compact #hint{max-width:35%}.compact #lifeBar{margin:0}}
+@media(prefers-reduced-motion:reduce){#vista,#dust{translate:none!important;transition:none}}

@@ -4,6 +4,20 @@
 
 项目包含三个独立的单页应用，使用原生 HTML、CSS、SVG 和 Canvas，无需安装前端依赖。已在 Quectel Pi M2 的 Chromium 上进行网页测试。运行养成游戏无需摄像头、麦克风或棱镜。
 
+## V7.0 展示与控制
+
+用下方 Python 服务启动，浏览器打开 [星灵岛](http://127.0.0.1:8765/pet.html)。场景采用 Canvas 绘制地形、星空与水面，结合 SVG 角色和指针视差。切换家园可更换场景色调。初次使用先在控制页孵化星灵。
+
+| 入口 | 用法 |
+| --- | --- |
+| [沉浸桌面](http://127.0.0.1:8765/pet.html?layout=stage) | 只读画面，展示当前伙伴、板端行为和浏览器时钟 |
+| [四向棱镜](http://127.0.0.1:8765/pet.html?layout=prism) | 黑底四向画面。移动指针或轻触唤出工具，调整尺寸和镜像，闲置 4 秒自动隐藏 |
+| [移动控制](http://127.0.0.1:8765/pet.html?layout=control) | 适合竖屏的紧凑养成界面 |
+
+只读页每约 2 秒从同一 M2 读取进度和行为，断线自动重试。只同步已存档的操作，临时聊天、光标和语音留在控制页。请只用一个控制页，普通页面的「沉浸陪伴」仍属于控制页。静态预览不支持跨页同步。棱镜光路需根据实物校准。
+
+服务仅监听 M2 回环地址。电脑可使用下方 ADB 转发。手机若已能通过 SSH 登录 M2，可在手机 SSH 客户端创建本地端口转发，将手机 127.0.0.1:8765 转发至 M2 127.0.0.1:8765，保持连接后用手机浏览器打开移动控制链接。不需要对局域网公开存档服务。
+
 ## V6.0 星旅与家园
 
 升级前先备份数据库，更新后刷新所有打开的页面。V5 存档保留原有成长、记忆、藏品、装饰和在途旅行。新增倾向和邮册从 V6 起累计，未记录的旧操作不回算。
@@ -51,7 +65,7 @@ sudo journalctl -u astral-island -n 30
 以 M2 上的 pi 用户执行。首次安装需要下载 Python 依赖和两个模型包，运行时不需要互联网。已验证的环境为 ARM64 Debian、Python 3.10.15、curl、tar、bzip2、sha256sum。安装脚本把虚拟环境和模型放在用户目录 `~/.local/share/demo-constellation` 下。如果已安装并已进入项目目录，只需最后一行。
 
 ```bash
-git clone -b feature/island-v6 https://github.com/jjking619/demo-constellation.git
+git clone -b feature/island-v7 https://github.com/jjking619/demo-constellation.git
 cd demo-constellation
 PYTHON="$HOME/.pyenv/versions/3.10.15/bin/python" sh install.sh
 sh start.sh
@@ -78,7 +92,7 @@ adb forward tcp:8765 tcp:8765
 在电脑或开发板终端执行以下命令。需要 Git 和 Python 3。
 
 ```bash
-git clone -b feature/island-v6 https://github.com/jjking619/demo-constellation.git
+git clone -b feature/island-v7 https://github.com/jjking619/demo-constellation.git
 cd demo-constellation
 python3 -m http.server 8765 --bind 127.0.0.1 --directory web
 ```

@@ -3,44 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>星灵岛 · 星潮</title>
+<title>星灵岛 · Astral Isle</title>
 <link rel="stylesheet" href="css/pet.css">
+<link rel="stylesheet" href="css/studio.css">
 </head>
 <body>
 <main>
-<header><strong>✧ 星灵岛</strong><div class="row"><a id="aquarium" href="index.html">星座鱼缸</a><a id="gallery" href="hologram.html">展示厅</a><button onclick="book()">我的图鉴</button></div></header>
+<header><strong><i class="brand">✧</i> 星灵岛 <small>ASTRAL ISLE</small></strong><div class="row"><a id="aquarium" href="index.html">星座鱼缸</a><a id="gallery" href="hologram.html">展示厅</a><button onclick="showModes()">展示模式</button><button onclick="book()">我的图鉴</button></div></header>
 <div id="lifeBar"><span id="rhythm">✦ 星灵岛</span><button onclick="diary()">星灵日记</button><button onclick="immerse()">沉浸陪伴</button></div>
 <section>
 <article>
-<div id="world"><button onclick="evolution()">✧ 进化星图</button><button onclick="surprise()">☄ 今日奇遇</button><button onclick="album()">✉ 旅行邮册</button></div>
+
 <div id="sky"><div id="watch"><time id="clock"></time><span id="caption"></span><button onclick="immerse()">退出陪伴</button></div>
-<svg id="land" viewBox="0 0 720 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
- <radialGradient id="halo"><stop stop-color="#ffeaaa" stop-opacity=".55"/><stop offset="1" stop-color="#ffc792" stop-opacity="0"/></radialGradient>
- <linearGradient id="rock" x2="0" y2="1"><stop stop-color="#535291"/><stop offset="1" stop-color="#1e2047"/></linearGradient>
- <linearGradient id="turf" x2="0" y2="1"><stop stop-color="#86f8f7"/><stop offset="1" stop-color="#756adc"/></linearGradient>
- <path id="pine" d="M0 0l-9 21h5l-10 17h8l-13 22h38L6 38h8L4 21h5Z"/>
- <g id="grove"><use href="#pine"/><use href="#pine" transform="translate(17 24) scale(.65)"/><use href="#pine" transform="translate(-21 12) scale(.8)"/></g>
- <g id="island"><path fill="url(#rock)" d="M-160 0Q-147 47 -89 53L-49 78L-26 66L8 99L36 67L85 61L122 35L148 31L160 0Z"/><path d="M-132 11L-89 53L-50 77L-67 24L-26 66L8 99L35 21L58 64L83 21L124 32L137 6Z" fill="#151d4544"/>
- <ellipse rx="160" ry="31" fill="url(#turf)" stroke="#aaffef" stroke-width="2"/>
- <ellipse rx="120" ry="20" fill="#453b93" opacity=".45" stroke="#cbfff8"/>
- <ellipse rx="84" ry="12" fill="#88edff" opacity=".65"/>
- </g>
-</defs>
-<circle cx="500" cy="100" r="100" fill="url(#halo)"/>
-<path d="M510 67a34 34 0 1 0 22 49a31 31 0 0 1 -22 -49" fill="#fff2c6"/>
-<path d="M0 229Q70 180 120 220T235 240L370 279L550 244Q630 167 720 210V400H0" fill="#7363ab"/>
-<path d="M0 220L72 185L169 265L217 238L364 302L515 267L639 194L720 225V400H0" fill="#494784"/>
-<g fill="#33366c"><use href="#grove" x="32" y="169"/><use href="#grove" x="103" y="205"/><use href="#grove" x="618" y="201"/><use href="#grove" x="694" y="146"/>
-<path d="M0 211Q280 328 411 308T720 190V400H0"/></g>
-<path d="M0 271Q169 317 247 396L502 390Q618 272 720 274V400H0" fill="#242854"/>
-<use href="#island" transform="translate(115 146) scale(.29)"/><use href="#island" transform="translate(635 142) scale(.18)"/>
-<use href="#island" transform="translate(360 313)"/>
-<g fill="#171d42"><use href="#grove" transform="translate(92 269) scale(2.4)"/><use href="#grove" transform="translate(602 290) scale(2)"/></g>
-</svg>
+<canvas id="vista" aria-hidden="true"></canvas><div id="dust"></div>
 <div id="deco"></div><button id="pet" aria-label="互动"></button><span id="hint"></span><span id="mood"></span><span id="light" hidden>✦</span>
 </div>
 <div id="msg" role="status"></div><nav id="actions"></nav>
+<div id="world"><button onclick="evolution()">✧ 进化星图</button><button onclick="surprise()">☄ 今日奇遇</button><button onclick="album()">✉ 旅行邮册</button></div>
 <div id="companion" hidden>
   <div class="row">
     <b id="trait"></b>
@@ -82,6 +61,7 @@
 <script src="js/companion.js"></script>
 <script src="js/life.js"></script>
 <script src="js/world.js"></script>
+<script src="js/studio.js"></script>
 <script src="js/pet.js"></script>
 </body>
 </html>
