@@ -97,12 +97,12 @@ function choose(i,initial=false){
 function draw(){
 const l=level(p),a=$('actions'),s=$('stats'),rest=p?.sleep,trip=p?.end
 document.body.style.setProperty('--a','#'+colors[id])
-$('hint').textContent=signs[id][0]+'  /  '+phase[l]
+$('hint').textContent=signs[id][0]+'  /  '+form(p)
 lastTouch=Date.now()
 lastState=''
 updateMood()
 renderTasks()
-$('deco').innerHTML=ornament(db.decor)
+paintHome()
 $('light').hidden=true
 $('pet').onclick=()=>care(p?.sleep?'唤醒':p?'摸摸':'孵化')
 s.innerHTML='<small>'+signs[id][1]+'　/　'+Object.keys(db.pets).length+' OF 12</small><h2>'+names[id]+'</h2>'
@@ -113,10 +113,10 @@ a.innerHTML=trip?'<button class="hot" onclick="trips()">查看探索进度</butt
 s.innerHTML+='<div id="bars"></div><div class="row"><span>✦ 星粮 × '+db.food+'</span><span>藏品 '+db.items.length+'/3</span></div><button id="dress" onclick="decorate()">装扮浮岛</button>'
 bars()
 }
-function bars(){if(!p)return;$('bars').innerHTML=['饱食','心情','能量','亲密','成长'].map((k,i)=>{let v=Math.floor([p.h,p.m,p.e,p.b,p.x][i]);return '<div class="row">'+k+'<span>'+v+'</span></div><progress style="--bar:'+['#ffc486','#ff9fc1','#90eddf','#b7acff','var(--a)'][i]+'" max="100" value="'+v+'"></progress>'}).join('')+'<p>'+(p.end?places[p.dest]+' · '+remain():p.sleep?'休息中 · 每秒恢复 1 点能量':p.x<100?'再获 '+((p.x<35?35:100)-p.x)+' 成长即可进化':'已进化为守护形态')+'</p>'}
+function bars(){if(!p)return;$('bars').innerHTML=['饱食','心情','能量','亲密','成长'].map((k,i)=>{let v=Math.floor([p.h,p.m,p.e,p.b,p.x][i]);return '<div class="row">'+k+'<span>'+v+'</span></div><progress style="--bar:'+['#ffc486','#ff9fc1','#90eddf','#b7acff','var(--a)'][i]+'" max="100" value="'+v+'"></progress>'}).join('')+'<p>'+(p.end?places[p.dest]+' · '+remain():p.sleep?'休息中 · 每秒恢复 1 点能量':p.x<100?'再获 '+((p.x<35?35:100)-p.x)+' 成长即可进化':'已进化为'+form(p))+'</p>'}
 function reward(x,msg){
 let old=level(p);p.x=Math.min(100,p.x+x);p.b=Math.min(100,p.b+2);p.m=Math.min(100,p.m+6);face='happy';save();draw()
-say(msg+(level(p)>old?' ✦ 进化为'+phase[level(p)]+'！':''))
+say(msg+(level(p)>old?' ✦ 进化为'+form(p)+'！':''))
 clearTimeout(timer);timer=setTimeout(()=>{face='';updateMood()},1700)
 }
 function care(k){
@@ -126,11 +126,11 @@ tick()
 if(p.end)return trips()
 if(k==='唤醒'||k==='睡觉'){face='';eventForPet(k);p.sleep=!p.sleep;draw();save();say(p.sleep?'晚安，休息时会恢复能量。':'睡醒啦，一起来玩！');return}
 if(p.sleep)return say('先唤醒我吧。')
-if(k==='喂食'){if(!db.food)return say('星粮用完了，去捕捉流星吧。');if(p.h>=99)return say('我已经吃饱啦。');eventForPet(k);task(0);db.food--;p.h=Math.min(100,p.h+25);reward(6,'好吃！成长 +6')}
-else{if(Date.now()-stamp<2600)return say('再等一小会儿，摸摸就能增加成长啦。');stamp=Date.now();eventForPet(k);task(0);reward(2,'喜欢你摸摸我的头！成长 +2')}
+if(k==='喂食'){if(!db.food)return say('星粮用完了，去捕捉流星吧。');if(p.h>=99)return say('我已经吃饱啦。');advancePath(0,1);eventForPet(k);task(0);db.food--;p.h=Math.min(100,p.h+25);reward(6,'好吃！成长 +6')}
+else{if(Date.now()-stamp<2600)return say('再等一小会儿，摸摸就能增加成长啦。');stamp=Date.now();advancePath(0,1);eventForPet(k);task(0);reward(2,'喜欢你摸摸我的头！成长 +2')}
 }
 function openBox(t,html){$('title').textContent=t;$('body').innerHTML=html;box.showModal()}
-function book(){if(busy)return;openBox('星灵图鉴 · '+Object.keys(db.pets).length+'/12','<div class="grid">'+names.map((n,i)=>`<button onclick="choose(${i})">${art(i,level(db.pets[i]),'','b')}${n}<br>${signs[i][0]} · ${phase[level(db.pets[i])]}</button>`).join('')+'</div><h3>探索藏品</h3>'+loot.map((v,i)=>db.items.includes(i)?'✦ '+v:'◇ 未发现').join('　'))}
+function book(){if(busy)return;openBox('星灵图鉴 · '+Object.keys(db.pets).length+'/12','<div class="grid">'+names.map((n,i)=>`<button onclick="choose(${i})">${art(i,level(db.pets[i]),'','b')}${n}<br>${signs[i][0]} · ${form(db.pets[i])}</button>`).join('')+'</div><h3>探索藏品</h3>'+loot.map((v,i)=>db.items.includes(i)?'✦ '+v:'◇ 未发现').join('　'))}
 async function startIsland(){
   document.querySelector('main').inert=true
   try {
@@ -151,6 +151,7 @@ setInterval(()=>{
  buddy.pulse()
  if(db.day.date!==new Date().toDateString())renderTasks()
  if(p?.end&&$('claim')){
+   if($('flight'))$('flight').value=1-(p.end-Date.now())/(dur[p.dest]*1000)
    $('claim').textContent=remain()
    $('claim').disabled=p.end>Date.now()
  }

@@ -148,3 +148,32 @@ dialog::backdrop{background:#040623bd;backdrop-filter:blur(6px)}
 @keyframes nuzzle{25%{rotate:-8deg}75%{rotate:8deg}}
 @keyframes stretch{30%{scale:.93 1.11}55%{scale:1.07 .94}}
 @media(prefers-reduced-motion:reduce){#sky #pet svg{animation:none!important}}
+
+#world{display:flex;gap:6px;padding:10px;background:#151b36}
+#world button{flex:1;color:#cfe7ff;padding:10px 2px;font-size:clamp(12px,2vw,14px)}
+#world button:nth-child(2){color:#ffdb94;background:#382e49}
+#sky[data-theme="1"]{background:radial-gradient(at 70% 66%,#85e6b9,#20536a 44%,#101736)}
+#sky[data-theme="2"]{background:linear-gradient(165deg,#161842,#367bc7 50%,#61d2fc)}
+#sky[data-theme="3"]{background:radial-gradient(ellipse at 22% 78%,#eb8a98,#713584 46%,#140e39)}
+#sky[data-theme="1"] #land{filter:hue-rotate(-80deg)}
+#sky[data-theme="3"] #land{filter:hue-rotate(58deg)}
+#deco{display:flex;width:29%;right:4%;justify-content:flex-end;align-items:end}
+#deco svg{width:33%;max-width:72px}
+.forecast,.destination,.trail{display:grid;align-items:center;grid-template-columns:32% 1fr;gap:5px 14px;text-align:left}
+.forecast svg,.view{width:100%;display:block;border-radius:12px}
+.forecast h3,.mail b{color:#ffdf96}
+.trail,.mail,.destination{width:100%;margin:10px 0;padding:12px;background:#232b4d;border-radius:16px;border:1px solid #ffffff18}
+.trail{grid-template-columns:1fr auto}
+.trail strong{grid-column:2;grid-row:1/3;color:#ffdf96}
+.destination svg{grid-row:1/3;height:100%;object-fit:cover}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.scenes button{padding:10px}
+.scenes small,.grid small{display:block;margin-top:5px}
+.scenes svg,.dusk,.mail svg{margin-bottom:10px}
+.dusk{aspect-ratio:360/124;background:linear-gradient(#252760,#bc83a5);border-radius:12px;display:grid;place-items:center;font-size:23px}
+#body .lit{background:#214454;border:1px solid #79ead7}
+.mail.locked{filter:grayscale(1);opacity:.62}
+#flight{width:100%;--bar:#85e6b9;margin:10px 0 20px}
+@media(min-width:761px){#lifeBar{grid-column:1/-1;grid-row:2;margin:0}main article{grid-row:3/6}}
+#deco{bottom:16%;right:6%}
+@media(max-width:500px){#deco{bottom:9%;right:2%;width:35%}#lifeBar{gap:5px}#lifeBar button{padding:8px;font-size:12px}#rhythm{font-size:12px}}
