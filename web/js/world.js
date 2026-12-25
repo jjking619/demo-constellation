@@ -51,6 +51,7 @@ function openWorld(title,html){
 }
 function paintHome(){
  sky.dataset.theme=db.theme||0
+ renderVista()
  const list=db.display??(db.decor>=0?[db.decor]:[])
  $('deco').innerHTML=list.map(i=>ornament(i)).join('')
 }

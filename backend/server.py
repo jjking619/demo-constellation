@@ -50,7 +50,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(503)
         if path == "/api/voice":
             return self.send(json.dumps({"offline": speech is not None}).encode())
-        if re.fullmatch(r"/(js/[a-z]+\.js|css/pet\.css)", path):
+        if re.fullmatch(r"/(js/[a-z]+\.js|css/(?:pet|studio)\.css)", path):
             asset = ROOT / path[1:]
             if not asset.is_file():
                 return self.send_error(404)

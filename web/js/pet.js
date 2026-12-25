@@ -59,7 +59,6 @@ function follow(e,travel){
 }
 sky.addEventListener('pointermove',e=>follow(e,false))
 sky.addEventListener('click',e=>{if(!pet.contains(e.target))follow(e,true)})
-for(let j=0;j<95;j++)$('sky').insertAdjacentHTML('afterbegin',`<i style="left:${Math.random()*99}%;top:${Math.random()*90}%;width:${1+Math.random()*2}px;aspect-ratio:1;animation-delay:-${Math.random()*4}s"></i>`)
 const say=s=>$('msg').textContent=s,level=q=>!q?0:q.x>=100?3:q.x>=35?2:1,phase=['星灵蛋','幼生期','成长期','守护形态'],places=['月光森林','水晶星球','银河深处'],loot=['月光花','星晶石','银河羽'],dur=[30,180,600]
 // Simulation time is persisted with each pet, including while other pets are selected.
 function tick(){
@@ -79,8 +78,8 @@ function choose(i,initial=false){
   const selectedBefore=db.id
   id=db.id=i
   $('aquarium').href='index.html?sign='+i
-  $('gallery').href='hologram.html?sign='+i
-  if(location.protocol.startsWith('http') && location.search)history.replaceState(null,'',location.pathname)
+  if(!document.body.classList.contains('compact'))$('gallery').href='hologram.html?sign='+i
+  if(location.protocol.startsWith('http') && location.search&&!document.body.classList.contains("compact"))history.replaceState(null,'',location.pathname)
   lifeMode=''
   p=db.pets[i]
   face=''
@@ -105,7 +104,7 @@ renderTasks()
 paintHome()
 $('light').hidden=true
 $('pet').onclick=()=>care(p?.sleep?'唤醒':p?'摸摸':'孵化')
-s.innerHTML='<small>'+signs[id][1]+'　/　'+Object.keys(db.pets).length+' OF 12</small><h2>'+names[id]+'</h2>'
+s.innerHTML='<small>'+signs[id][1]+'　/　'+Object.keys(db.pets).length+' OF 12</small><h2>'+names[id]+' <em>'+signs[id][2]+'︎</em></h2>'
 if(!p){
 s.innerHTML+='<p>选一颗星灵蛋，点击孵化。其他伙伴可以随时在图鉴里领养。</p><div class="grid">'+signs.map(([n],i)=>`<button class="${i===id?'hot':''}" onclick="choose(${i})">${n}</button>`).join('')+'</div>'
 a.innerHTML='<button class="hot" onclick="care(\'孵化\')">✧ 孵化'+names[id]+'</button>';return}
@@ -157,4 +156,4 @@ setInterval(()=>{
  }
 },1000)
 }
-startIsland()
+initializeStudio()

@@ -29,19 +29,35 @@ const tails=[
 'M-27 47Q-105 90 -94 7L-117 -18L-94 -13L-80 -30L-82 9Q-85 43 -51 23',
 'M-20 40Q-85 93 -122 30Q-104 36 -100 -7Q-66 21 -57 12'
 ]
-const ears=pair('<g class="ears"><path d="'+part+'" fill="'+coat+'"/>'+(i===2?'<path d="M-67 -34L-72 -77L-33 -46Z" fill="#ac88d9"/>':'')+'</g>')
+// Paired markings on each species' silhouette.
+const detail=[
+ 'M-56 -49L-60 -72L-38 -55 M-71 1L-91 -6L-80 16',
+ 'M-55 -43Q-85 -61 -77 -83L-68 -61',
+ 'M-67 -34L-72 -77L-33 -46Z M-110 7Q-98 24 -83 24L-100 32Z',
+ 'M-60 40Q-68 77 -56 77Q-63 60 -49 39',
+ 'M-67 -33L-86 -43L-74 -17L-90 -7L-66 1',
+ 'M-61 -12Q-87 -39 -84 -16Q-77 -3 -61 -12',
+ 'M-62 -19Q-107 -93 -92 -19L-71 3 M-70 19Q-113 63 -62 40',
+ 'M-73 12L-95 -12L-89 14L-69 23',
+ 'M-63 2Q-91 -15 -98 -42L-56 -11 M-73 19L-98 -8L-61 10',
+ 'M-65 -39Q-82 -65 -82 -26L-88 -48L-70 -61',
+ 'M-56 7L-96 -10L-79 15L-93 28L-61 22',
+ 'M-67 -12Q-102 -55 -87 0L-60 12 M-62 17L-82 38L-65 34'
+][i]
+const ears=pair('<g class="ears"><path d="'+part+'" fill="'+coat+'"/>'+'<path d="'+detail+'" fill="'+(i%3===2?'#d19ee9':'#fff5cc')+'" opacity=".82" stroke="none"/>'+'</g>')
 const eye=f==='sleep'||f==='happy'
  ? '<path d="M-38 6q11 '+(f==='sleep'?12:-15)+' 22 0" fill="none" stroke="#231b45" stroke-width="4" stroke-linecap="round"/>'
- : '<ellipse cx="-27" cy="4" rx="10" ry="13" fill="#181c44"/><ellipse cx="-27" cy="10" rx="7" ry="5" fill="#675ca3"/><circle cx="-30" cy="0" r="4" fill="white"/><circle cx="-23" cy="8" r="2" fill="white"/>'
+ : '<ellipse cx="-27" cy="4" rx="11" ry="14" fill="#181c44"/><ellipse cx="-27" cy="10" rx="7" ry="5" fill="#675ca3"/><circle cx="-30" cy="0" r="4" fill="white"/><circle cx="-23" cy="8" r="2" fill="white"/><path d="M-35 -7l-5 -3" stroke="#181c44" stroke-width="2.5" stroke-linecap="round"/>'
 const sigil='<text text-anchor="middle" y="'+(l?-21:7)+'" font-size="'+(l?22:44)+'" fill="#323054">'+signs[i][2]+'︎</text>'
 return `<svg viewBox="-134 -134 268 268" aria-hidden="true">
-<defs><radialGradient id="${g}" cx=".43" cy=".26" r=".79">
-<stop stop-color="white"/><stop offset=".6" stop-color="${col}"/><stop offset=".93" stop-color="#7161ae"/><stop offset="1" stop-color="${col}"/></radialGradient></defs>
-<g class="${f==='happy'?'cheer':''}" fill="${coat}" stroke="#fff" stroke-linejoin="round" stroke-width="1.6">
+<defs><radialGradient id="${g}" cx=".38" cy=".18" r=".88">
+<stop stop-color="white"/><stop offset=".52" stop-color="${col}"/><stop offset=".93" stop-color="#524984"/><stop offset="1" stop-color="${col}"/></radialGradient></defs>
+<g class="${f==='happy'?'cheer':''}" fill="${coat}" stroke="#fff" stroke-linejoin="round" stroke-width="1.35">
 ${!l?`<path d="M0 -85C-51 -85 -109 76 0 76S51 -85 0 -85Z"/>
 <ellipse cy="-4" rx="34" ry="37" fill="#ffffff4d"/>
 <path d="M-55 30L-30 48L0 34L30 48L55 30" fill="none" stroke-width="5"/>
 <path d="M-39 -41Q-26 -65 -8 -69" fill="none" stroke-width="7" stroke-linecap="round"/>
+<path d="M-51 -25Q-36 -53 -7 -49" fill="none" stroke="#fff8" stroke-width="5" stroke-linecap="round"/>
 <g stroke="none">${sigil}</g>`:`
 ${l>1?pair('<path d="M-20 45Q-115 92 -119 -61Q-88 -24 -46 -9Z" opacity=".72"/>'):''}
 <path class="tail" d="${tails[i]}"/>
@@ -49,12 +65,15 @@ ${i===2?'<path class="tail" transform="scale(-1 1)" d="'+tails[i]+'"/>':''}
 <ellipse cy="44" rx="48" ry="42"/><ellipse cy="55" rx="31" ry="27" fill="#fff8e5"/>
 ${pair('<ellipse cx="-29" cy="77" rx="18" ry="12"/><ellipse cx="-45" cy="49" rx="12" ry="17" transform="rotate(25 -45 49)"/>')}
 ${ears}
+${pair('<path d="M-24 41Q-48 47 -39 70Q-26 73 -23 51" fill="'+coat+'"/>')}
+<path d="M-33 39Q0 69 33 39L30 52Q0 74 -30 52Z" fill="#255074"/>
+<path d="M0 48L7 57L0 66L-7 57Z" fill="#ffde83"/>
 <path d="M0 -59 C-55 -59 -67 -21 -68 8 Q-70 52 0 50 Q70 52 68 8 C67 -21 55 -59 0 -59Z"/>
 <path d="M-60 18Q-54 -8 -23 0Q0 11 23 0Q54 -8 60 18Q55 44 0 45Q-55 44 -60 18" fill="#fff9" stroke="none"/>
 <g stroke="none">${sigil}
 <g class="gaze">
 <g class="eyes">${pair(eye)}</g>
-${pair('<ellipse cx="-43" cy="20" rx="10" ry="5" fill="#ff8da8" opacity=".8"/>')}
+${pair('<path d="M-54 11l6 2m-4 6l5 1" stroke="#fff" stroke-width="2"/><ellipse cx="-43" cy="20" rx="10" ry="5" fill="#ff8da8" opacity=".65"/>')}
 <path d="M-10 19Q-5 26 0 19Q5 26 10 19" fill="none" stroke="#292341" stroke-linecap="round" stroke-width="2.6"/>
 <path d="M-4 14H4L0 18Z" fill="#302544"/>
 </g></g>
