@@ -37,6 +37,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return self.send_error(403)
         path = urlsplit(self.path).path
+        if path in ("/api/life", "/api/diary"):
+            if self.headers.get("X-Island") != "1":
+                return self.send_error(403)
+            return self.send(json.dumps(storage.observe(path.endswith("diary"))).encode())
         if path == "/api/state":
             if self.headers.get("X-Island") != "1":
                 return self.send_error(403)
@@ -100,5 +104,19 @@ if __name__ == "__main__":
         import speech
         speech.load()
     server = ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1].isdigit() else 8765), Handler)
+    def heartbeat():
+        import time
+        while True:
+            storage.observe(background=True)
+            time.sleep(300)
+
+    def supervise():
+        try:
+            heartbeat()
+        except Exception:
+            import os, traceback
+            traceback.print_exc()
+            os._exit(1)
+    threading.Thread(target=supervise,daemon=True).start()
     print("Ready", server.server_address, flush=True)
     server.serve_forever()

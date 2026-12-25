@@ -1,0 +1,20 @@
+[Unit]
+Description=Astral Island offline companion
+After=local-fs.target
+StartLimitIntervalSec=180
+StartLimitBurst=5
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/demo-constellation
+ExecStart=/home/pi/demo-constellation/start.sh
+Restart=on-failure
+RestartSec=4
+NoNewPrivileges=yes
+PrivateTmp=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

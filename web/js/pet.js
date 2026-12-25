@@ -17,7 +17,7 @@ function mood(){
  if(p.h<25)return 'hungry'
  if(p.e<20)return 'tired'
  if(p.m<35)return 'sad'
- if(Date.now()-lastTouch>60000)return 'nap'
+ if(Date.now()-lastTouch>12000 && (lifeMode==='打盹'||(!lifeMode&&Date.now()-lastTouch>60000)))return 'nap'
  return 'idle'
 }
 function updateMood(){
@@ -81,6 +81,7 @@ function choose(i,initial=false){
   $('aquarium').href='index.html?sign='+i
   $('gallery').href='hologram.html?sign='+i
   if(location.protocol.startsWith('http') && location.search)history.replaceState(null,'',location.pathname)
+  lifeMode=''
   p=db.pets[i]
   face=''
   clearTimeout(timer)
@@ -88,6 +89,7 @@ function choose(i,initial=false){
   draw()
   if(!initial || i!==selectedBefore)save()
   buddy.greet()
+  refreshLife()
   say(!p?'选择喜欢的星灵，轻触蛋壳唤醒它。':
       p.end?'去探索面板查看旅程。':
       p.sleep?'嘘，星灵正在休息。':'点一下身边的星空，我会追着光跑！')
@@ -119,13 +121,13 @@ clearTimeout(timer);timer=setTimeout(()=>{face='';updateMood()},1700)
 }
 function care(k){
 if(busy)return
-if(!p){busy=true;$('pet').className='birth';say('蛋壳裂开了……');setTimeout(()=>{busy=false;$('pet').className='';p=db.pets[id]={h:62,m:75,e:85,x:0,b:0,time:Date.now()};buddy.greet();reward(0,'你好！我是'+names[id]+'，先喂我一颗星粮吧。')},1050);return}
+if(!p){busy=true;$('pet').className='birth';say('蛋壳裂开了……');setTimeout(()=>{busy=false;$('pet').className='';p=db.pets[id]={h:62,m:75,e:85,x:0,b:0,time:Date.now()};eventForPet('孵化');buddy.greet();reward(0,'你好！我是'+names[id]+'，先喂我一颗星粮吧。')},1050);return}
 tick()
 if(p.end)return trips()
-if(k==='唤醒'||k==='睡觉'){face='';p.sleep=!p.sleep;draw();save();say(p.sleep?'晚安，休息时会恢复能量。':'睡醒啦，一起来玩！');return}
+if(k==='唤醒'||k==='睡觉'){face='';eventForPet(k);p.sleep=!p.sleep;draw();save();say(p.sleep?'晚安，休息时会恢复能量。':'睡醒啦，一起来玩！');return}
 if(p.sleep)return say('先唤醒我吧。')
-if(k==='喂食'){if(!db.food)return say('星粮用完了，去捕捉流星吧。');if(p.h>=99)return say('我已经吃饱啦。');task(0);db.food--;p.h=Math.min(100,p.h+25);reward(6,'好吃！成长 +6')}
-else{if(Date.now()-stamp<2600)return say('再等一小会儿，摸摸就能增加成长啦。');stamp=Date.now();task(0);reward(2,'喜欢你摸摸我的头！成长 +2')}
+if(k==='喂食'){if(!db.food)return say('星粮用完了，去捕捉流星吧。');if(p.h>=99)return say('我已经吃饱啦。');eventForPet(k);task(0);db.food--;p.h=Math.min(100,p.h+25);reward(6,'好吃！成长 +6')}
+else{if(Date.now()-stamp<2600)return say('再等一小会儿，摸摸就能增加成长啦。');stamp=Date.now();eventForPet(k);task(0);reward(2,'喜欢你摸摸我的头！成长 +2')}
 }
 function openBox(t,html){$('title').textContent=t;$('body').innerHTML=html;box.showModal()}
 function book(){if(busy)return;openBox('星灵图鉴 · '+Object.keys(db.pets).length+'/12','<div class="grid">'+names.map((n,i)=>`<button onclick="choose(${i})">${art(i,level(db.pets[i]),'','b')}${n}<br>${signs[i][0]} · ${phase[level(db.pets[i])]}</button>`).join('')+'</div><h3>探索藏品</h3>'+loot.map((v,i)=>db.items.includes(i)?'✦ '+v:'◇ 未发现').join('　'))}
@@ -143,6 +145,7 @@ const requested=new URLSearchParams(location.search).get('sign')
 choose(/^(?:[0-9]|1[01])$/.test(requested)?Number(requested):db.id,true)
 setInterval(()=>{
  tick()
+ animateLife()
  bars()
  idle()
  buddy.pulse()

@@ -1,5 +1,9 @@
 'use strict'
 // Keep the original browser save intact. A revision is committed only by M2.
+const moments=[]
+function eventForPet(action){
+  if(!saves.local())moments.push([String(id),action])
+}
 const saves = (() => {
   let revision = 0, localOnly = false, writing = false, pending = false, conflict = false
   let migrated = false, retry
@@ -59,9 +63,10 @@ const saves = (() => {
     try {
       while (pending) {
         pending = false
+        const events=moments.slice(0,256)
         const r = await fetch('/api/state', {
           method:'POST', headers:{'Content-Type':'application/json','X-Island':'1'},
-          body:JSON.stringify({revision,state:db}), keepalive:true,
+          body:JSON.stringify({revision,state:db,events}), keepalive:true,
           signal:AbortSignal.timeout(12000)
         })
         if (r.status === 409) {
@@ -80,6 +85,9 @@ const saves = (() => {
         }
         if (!r.ok) throw Error('Write failed')
         revision = (await r.json()).revision
+        moments.splice(0,events.length)
+        if(moments.length)pending=true
+        refreshLife()
       }
       label((migrated?'旧存档已导入 · ':'')+'已保存到 M2 · 版本 '+revision)
     } catch {
@@ -91,6 +99,6 @@ const saves = (() => {
   window.addEventListener('beforeunload', e => {
     if (pending || writing) { e.preventDefault(); e.returnValue = '' }
   })
-  return {open,save}
+  return {open,save,local:()=>localOnly}
 })()
 function save(){ saves.save() }

@@ -32,7 +32,7 @@ if(p?.end){openBox(places[p.dest],'<p>旅程结束后可带回星粮和藏品。
 if(!ready())return
 openBox('选择目的地','<p>每次消耗 20 能量和 10 饱食。睡觉可以恢复能量。</p>'+places.map((v,i)=>`<p><button onclick="depart(${i})">${v} · ${i?dur[i]/60+' 分钟':'30 秒'}</button>　${loot[i]} + ${2+i} 星粮</p>`).join(''))}
 function depart(i){box.close();tick();if(p.e<20||p.h<10)return say('先喂食或休息，需要 20 能量和 10 饱食。');p.e-=20;p.h-=10;p.dest=i;p.end=Date.now()+dur[i]*1000;save();draw();say('我出发啦！可以切换到其他伙伴。')}
-function claim(){if(!p.end||Date.now()<p.end)return;let i=p.dest;task(2);buddy.rememberTrip(i);delete p.end;box.close();if(!db.items.includes(i))db.items.push(i);db.food+=2+i;reward(15+i*5,'带回了'+loot[i]+'和 '+(2+i)+' 颗星粮，成长 +'+(15+i*5))}
+function claim(){if(!p.end||Date.now()<p.end)return;let i=p.dest;eventForPet('探索');task(2);buddy.rememberTrip(i);delete p.end;box.close();if(!db.items.includes(i))db.items.push(i);db.food+=2+i;reward(15+i*5,'带回了'+loot[i]+'和 '+(2+i)+' 颗星粮，成长 +'+(15+i*5))}
 box.onclose=()=>{if(!box.open)clearInterval(loop)}
 
 // A round owns its field. Ignore late callbacks after closing or replacing the dialog.
@@ -47,7 +47,7 @@ function game(lines){
     clearInterval(loop)
     box.close()
     if(!x)return say('没有接到星星，再试一次吧！')
-    task(1)
+    eventForPet('游戏');task(1)
     db.food+=f
     reward(x,'挑战结束！星粮 +'+f+'，成长 +'+x)
   }
