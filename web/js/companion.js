@@ -152,7 +152,7 @@ function createCompanion(){
       care(action)
       return $('msg').textContent
     }
-    if(/^(去探索|开始探索|星际探索|打开探索)$/.test(t)){
+    if(/^(去探索|开始探索|星际探索|星际旅行|去旅行|打开探索)$/.test(t)){
       if(p.sleep)return '先叫醒我吧。'
       trips()
       return p.end?remain():'出发前选一个目的地吧。'

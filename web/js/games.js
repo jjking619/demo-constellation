@@ -28,11 +28,33 @@ function bonus(){
 function ready(){if(busy)return false;if(!p){say('先孵化一只星灵吧！');return false}tick();if(p.sleep||p.end){say(p.sleep?'先唤醒星灵吧。':'星灵正在外面，先查看探索进度。');return false}return true}
 function remain(){let n=Math.ceil((p.end-Date.now())/1000);return n>0?'剩余 '+n+' 秒':'已返回，领取奖励'}
 function trips(){
-if(p?.end){openBox(places[p.dest],'<p>旅程结束后可带回星粮和藏品。关闭网页也会继续计时。</p><button class="hot" id="claim" '+(p.end>Date.now()?'disabled':'')+' onclick="claim()">'+remain()+'</button>');return}
-if(!ready())return
-openBox('选择目的地','<p>每次消耗 20 能量和 10 饱食。睡觉可以恢复能量。</p>'+places.map((v,i)=>`<p><button onclick="depart(${i})">${v} · ${i?dur[i]/60+' 分钟':'30 秒'}</button>　${loot[i]} + ${2+i} 星粮</p>`).join(''))}
-function depart(i){box.close();tick();if(p.e<20||p.h<10)return say('先喂食或休息，需要 20 能量和 10 饱食。');p.e-=20;p.h-=10;p.dest=i;p.end=Date.now()+dur[i]*1000;save();draw();say('我出发啦！可以切换到其他伙伴。')}
-function claim(){if(!p.end||Date.now()<p.end)return;let i=p.dest;eventForPet('探索');task(2);buddy.rememberTrip(i);delete p.end;box.close();if(!db.items.includes(i))db.items.push(i);db.food+=2+i;reward(15+i*5,'带回了'+loot[i]+'和 '+(2+i)+' 颗星粮，成长 +'+(15+i*5))}
+ if(p?.end){
+  const i=p.dest
+  openBox(places[i],landscape(i)+'<p>星灵正在远行，关闭网页后旅程继续。</p><progress id="flight" max="1" value="'+(1-(p.end-Date.now())/(dur[i]*1000))+'"></progress><button class="hot" id="claim" '+(p.end>Date.now()?'disabled':'')+' onclick="claim()">'+remain()+'</button>')
+  return
+ }
+ if(!ready())return
+ openBox('星际旅行','<p>每次消耗 20 能量、10 饱食。每地两封信，集齐后再访多得 1 星粮。</p>'+places.map((v,i)=>
+ `<button class="destination" onclick="depart(${i})">${landscape(i)}<b>${v} · ${i?dur[i]/60+' 分钟':'30 秒'}</b><small>${loot[i]} · 成长 +${15+i*5} · 星粮 +${2+i} · 邮册 ${(p.cards||[]).filter(c=>Math.floor(c/2)===i).length}/2</small></button>`).join(''))
+}
+function depart(i){
+ if(!ready())return
+ box.close()
+ if(p.e<20||p.h<10)return say('先喂食或休息，需要 20 能量和 10 饱食。')
+ p.e-=20;p.h-=10;p.dest=i;p.end=Date.now()+dur[i]*1000
+ save();draw();say('我出发啦！可以切换到其他伙伴。')
+}
+function claim(){
+ if(!p?.end||Date.now()<p.end)return
+ const i=p.dest,previous=p.cards?.length||0,card=souvenir(i)
+ advancePath(1,3)
+ eventForPet('探索');task(2);buddy.rememberTrip(i);delete p.end;box.close()
+ if(!db.items.includes(i))db.items.push(i)
+ db.food+=2+i
+ const message=loot[i]+' · 星粮 +'+(2+i+Number(previous===p.cards.length))+' · 成长 +'+(15+i*5)
+ reward(15+i*5,message)
+ openBox(names[id]+' 从'+places[i]+'寄来',landscape(i)+'<h3>'+letters[i][card%2]+'</h3><p>'+message+'</p><button onclick="album()">旅行邮册</button> <button class="hot" onclick="decorate()">布置家园</button>')
+}
 box.onclose=()=>{if(!box.open)clearInterval(loop)}
 
 // A round owns its field. Ignore late callbacks after closing or replacing the dialog.
@@ -47,7 +69,7 @@ function game(lines){
     clearInterval(loop)
     box.close()
     if(!x)return say('没有接到星星，再试一次吧！')
-    eventForPet('游戏');task(1)
+    advancePath(2,2);eventForPet('游戏');task(1)
     db.food+=f
     reward(x,'挑战结束！星粮 +'+f+'，成长 +'+x)
   }

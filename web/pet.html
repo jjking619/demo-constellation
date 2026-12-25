@@ -12,6 +12,7 @@
 <div id="lifeBar"><span id="rhythm">✦ 星灵岛</span><button onclick="diary()">星灵日记</button><button onclick="immerse()">沉浸陪伴</button></div>
 <section>
 <article>
+<div id="world"><button onclick="evolution()">✧ 进化星图</button><button onclick="surprise()">☄ 今日奇遇</button><button onclick="album()">✉ 旅行邮册</button></div>
 <div id="sky"><div id="watch"><time id="clock"></time><span id="caption"></span><button onclick="immerse()">退出陪伴</button></div>
 <svg id="land" viewBox="0 0 720 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs>
@@ -68,7 +69,7 @@
 <div id="go">
 <button onclick="game(0)"><svg viewBox="0 0 80 80"><path d="M12 46L75 5L38 56" fill="#ec9ab7"/><path fill="#ffdb84" d="M26 25L33 40L50 43L37 55L40 71L25 63L10 71L13 54L2 43L19 40Z"/></svg><b>捕捉流星</b><small>15 秒挑战 · 补充星粮</small></button>
 <button onclick="game(1)"><svg viewBox="0 0 80 80"><path d="M12 26L44 47L65 16L58 66L44 47L18 63" fill="none" stroke="#83deff" stroke-width="2"/><g fill="#b1f6ff"><circle cx="12" cy="26" r="5"/><circle cx="44" cy="47" r="7"/><circle cx="65" cy="16" r="5"/><circle cx="58" cy="66" r="4"/><circle cx="18" cy="63" r="4"/></g></svg><b>星座连线</b><small>点亮星图 · 加速成长</small></button>
-<button onclick="trips()"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="24" fill="#a08bfc"/><path d="M19 28Q41 44 57 23M17 41Q40 56 63 36" fill="none" stroke="#caadff" stroke-width="6"/><ellipse cx="40" cy="41" rx="38" ry="9" fill="none" stroke="#ffe9c0" stroke-width="3" transform="rotate(-25 40 41)"/></svg><b>星际探索</b><small>出发寻宝 · 装扮家园</small></button>
+<button onclick="trips()"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="24" fill="#a08bfc"/><path d="M19 28Q41 44 57 23M17 41Q40 56 63 36" fill="none" stroke="#caadff" stroke-width="6"/><ellipse cx="40" cy="41" rx="38" ry="9" fill="none" stroke="#ffe9c0" stroke-width="3" transform="rotate(-25 40 41)"/></svg><b>星际旅行</b><small>出发寻宝 · 装扮家园</small></button>
 </div>
 <div id="save"></div>
 </main>
@@ -80,6 +81,7 @@
 <script src="js/voice.js"></script>
 <script src="js/companion.js"></script>
 <script src="js/life.js"></script>
+<script src="js/world.js"></script>
 <script src="js/pet.js"></script>
 </body>
 </html>

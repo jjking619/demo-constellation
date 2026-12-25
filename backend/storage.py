@@ -37,6 +37,12 @@ def number(value, maximum):
     return type(value) in (float, int) and 0 <= value <= maximum and math.isfinite(value)
 
 
+def ids(values, limit):
+    return (isinstance(values,list) and len(values)<=limit
+            and all(type(i) is int and 0<=i<limit for i in values)
+            and len(set(values))==len(values))
+
+
 def valid(state):
     if not isinstance(state, dict) or type(state.get("id")) is not int or state["id"] not in range(12):
         return False
@@ -45,8 +51,16 @@ def valid(state):
         return False
     if not isinstance(state.get("items"), list) or any(i not in range(3) for i in state["items"]):
         return False
+    theme=state.get('theme',0)
+    if type(theme) is not int or theme not in range(4) or not ids(state.get('display',[]),3):
+        return False
     for key, pet in pets.items():
         if key not in {str(i) for i in range(12)} or not isinstance(pet, dict):
+            return False
+        paths=pet.get('paths',[0,0,0])
+        if (not isinstance(paths,list) or len(paths)!=3
+                or any(type(i) is not int or not 0<=i<=9999 for i in paths)
+                or not ids(pet.get('cards',[]),6) or pet.get('stamps',0) not in range(8)):
             return False
         if not all(number(pet.get(k), 100) for k in "hmebx"):
             return False
@@ -55,7 +69,8 @@ def valid(state):
         if pet.get("end") and (not number(pet["end"], 10**14) or pet.get("dest") not in range(3)):
             return False
     day = state.get("day", {})
-    return (isinstance(day, dict) and isinstance(day.get("list", []), list)
+    return (isinstance(day, dict) and day.get('scene',0) in range(3)
+            and day.get('choice',0) in range(2) and isinstance(day.get("list", []), list)
             and isinstance(state.get("companion", {}), dict))
 
 

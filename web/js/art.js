@@ -59,7 +59,7 @@ ${pair('<ellipse cx="-43" cy="20" rx="10" ry="5" fill="#ff8da8" opacity=".8"/>')
 <path d="M-4 14H4L0 18Z" fill="#302544"/>
 </g></g>
 ${l>1?'<path d="M-13 50L0 45L13 50L0 69Z" fill="#ffc25b"/>':''}
-${l>2?'<path d="M-32 -72L-40 -105L-16 -94L0 -119L16 -94L40 -105L32 -72Z" fill="#ffd873"/><circle cy="-87" r="6" fill="#e78a71"/>':''}
+${l>2?crest(db.pets[i]):""}
 <text x="65" y="-70" stroke="none" fill="#fff6b7" font-size="26">${f==='sleep'?'Zz':f==='happy'?'♥':f==='trip'?'✦':''}</text>`}
 </g></svg>`
 }
@@ -71,15 +71,4 @@ const decorations=[
 ]
 function ornament(i){
  return decorations[i]?'<svg viewBox="0 0 74 74">'+decorations[i]+'</svg>':''
-}
-function decorate(){
- openBox('家园装饰','<p>去对应星球探索，带回藏品后就能摆在浮岛上。</p><div class="grid">'+
- loot.map((v,i)=>'<button '+(db.items.includes(i)?'':'disabled')+' onclick="equip('+i+')">'+ornament(i)+v+'<br><small>'+places[i]+'</small></button>').join('')+
- '</div><p></p><button onclick="equip(-1)">收起装饰</button>')
-}
-function equip(i){
- db.decor=i
- box.close()
- save()
- draw()
 }
