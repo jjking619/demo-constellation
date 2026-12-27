@@ -11,7 +11,7 @@ function move(x,y){
 }
 function mood(){
  if(!p)return 'egg'
- if(p.end)return Date.now()>=p.end?'home':'away'
+ if(p.end)return saves.clock()>=p.end?'home':'away'
  if(p.sleep)return 'sleep'
  if(face)return 'joy'
  if(p.h<25)return 'hungry'
@@ -58,8 +58,7 @@ function follow(e,travel){
  lightTimer=setTimeout(()=>light.hidden=true,1050)
 }
 sky.addEventListener('pointermove',e=>follow(e,false))
-sky.addEventListener('click',e=>{if(!pet.contains(e.target))follow(e,true)})
-for(let j=0;j<95;j++)$('sky').insertAdjacentHTML('afterbegin',`<i style="left:${Math.random()*99}%;top:${Math.random()*90}%;width:${1+Math.random()*2}px;aspect-ratio:1;animation-delay:-${Math.random()*4}s"></i>`)
+sky.addEventListener('click',e=>{if(!e.target.closest('button'))follow(e,true)})
 const say=s=>$('msg').textContent=s,level=q=>!q?0:q.x>=100?3:q.x>=35?2:1,phase=['星灵蛋','幼生期','成长期','守护形态'],places=['月光森林','水晶星球','银河深处'],loot=['月光花','星晶石','银河羽'],dur=[30,180,600]
 // Simulation time is persisted with each pet, including while other pets are selected.
 function tick(){
@@ -74,13 +73,14 @@ let buddy
 function choose(i,initial=false){
   if(busy)return
   box.close()
+  heart.reset()
   lastTouch=Date.now()
   stamp=0
   const selectedBefore=db.id
   id=db.id=i
   $('aquarium').href='index.html?sign='+i
-  $('gallery').href='hologram.html?sign='+i
-  if(location.protocol.startsWith('http') && location.search)history.replaceState(null,'',location.pathname)
+  if(!document.body.classList.contains('compact'))$('gallery').href='hologram.html?sign='+i
+  if(location.protocol.startsWith('http') && location.search&&!document.body.classList.contains("compact"))history.replaceState(null,'',location.pathname)
   lifeMode=''
   p=db.pets[i]
   face=''
@@ -101,15 +101,18 @@ $('hint').textContent=signs[id][0]+'  /  '+form(p)
 lastTouch=Date.now()
 lastState=''
 updateMood()
+heart.cancel()
+heart.render(p,lifeMode)
 renderTasks()
 paintHome()
 $('light').hidden=true
 $('pet').onclick=()=>care(p?.sleep?'唤醒':p?'摸摸':'孵化')
-s.innerHTML='<small>'+signs[id][1]+'　/　'+Object.keys(db.pets).length+' OF 12</small><h2>'+names[id]+'</h2>'
+s.innerHTML='<small>'+signs[id][1]+'　/　'+Object.keys(db.pets).length+' OF 12</small><h2>'+names[id]+' <em>'+signs[id][2]+'︎</em></h2>'
 if(!p){
 s.innerHTML+='<p>选一颗星灵蛋，点击孵化。其他伙伴可以随时在图鉴里领养。</p><div class="grid">'+signs.map(([n],i)=>`<button class="${i===id?'hot':''}" onclick="choose(${i})">${n}</button>`).join('')+'</div>'
 a.innerHTML='<button class="hot" onclick="care(\'孵化\')">✧ 孵化'+names[id]+'</button>';return}
 a.innerHTML=trip?'<button class="hot" onclick="trips()">查看探索进度</button>':(rest?['唤醒']:['喂食','摸摸','睡觉']).map(k=>`<button onclick="care('${k}')">${k}</button>`).join('')
+if(!trip&&!rest)a.insertAdjacentHTML('beforeend','<button class="bondOpen" onclick="heart.menu()">陪一会</button>')
 s.innerHTML+='<div id="bars"></div><div class="row"><span>✦ 星粮 × '+db.food+'</span><span>藏品 '+db.items.length+'/3</span></div><button id="dress" onclick="decorate()">装扮浮岛</button>'
 bars()
 }
@@ -124,12 +127,12 @@ if(busy)return
 if(!p){busy=true;$('pet').className='birth';say('蛋壳裂开了……');setTimeout(()=>{busy=false;$('pet').className='';p=db.pets[id]={h:62,m:75,e:85,x:0,b:0,time:Date.now()};eventForPet('孵化');buddy.greet();reward(0,'你好！我是'+names[id]+'，先喂我一颗星粮吧。')},1050);return}
 tick()
 if(p.end)return trips()
-if(k==='唤醒'||k==='睡觉'){face='';eventForPet(k);p.sleep=!p.sleep;draw();save();say(p.sleep?'晚安，休息时会恢复能量。':'睡醒啦，一起来玩！');return}
+if(k==='唤醒'||k==='睡觉'){heart.reset();delete p.trace;face='';eventForPet(k);p.sleep=!p.sleep;draw();save();say(p.sleep?'晚安，休息时会恢复能量。':'睡醒啦，一起来玩！');return}
 if(p.sleep)return say('先唤醒我吧。')
-if(k==='喂食'){if(!db.food)return say('星粮用完了，去捕捉流星吧。');if(p.h>=99)return say('我已经吃饱啦。');advancePath(0,1);eventForPet(k);task(0);db.food--;p.h=Math.min(100,p.h+25);reward(6,'好吃！成长 +6')}
-else{if(Date.now()-stamp<2600)return say('再等一小会儿，摸摸就能增加成长啦。');stamp=Date.now();advancePath(0,1);eventForPet(k);task(0);reward(2,'喜欢你摸摸我的头！成长 +2')}
+if(k==='喂食'){if(!db.food)return say('星粮用完了，去捕捉流星吧。');if(p.h>=99)return say('我已经吃饱啦。');advancePath(0,1);eventForPet(k);task(0);db.food--;p.h=Math.min(100,p.h+25);heart.feel('proud');reward(6,'好吃！成长 +6');heart.fx('food')}
+else{if(Date.now()-stamp<2600)return say('再等一小会儿，摸摸就能增加成长啦。');stamp=Date.now();advancePath(0,1);eventForPet(k);task(0);heart.feel('warm');reward(2,'喜欢你摸摸我的头！成长 +2');heart.fx('hug')}
 }
-function openBox(t,html){$('title').textContent=t;$('body').innerHTML=html;box.showModal()}
+function openBox(t,html){heart.cancel();$('title').textContent=t;$('body').innerHTML=html;box.showModal()}
 function book(){if(busy)return;openBox('星灵图鉴 · '+Object.keys(db.pets).length+'/12','<div class="grid">'+names.map((n,i)=>`<button onclick="choose(${i})">${art(i,level(db.pets[i]),'','b')}${n}<br>${signs[i][0]} · ${form(db.pets[i])}</button>`).join('')+'</div><h3>探索藏品</h3>'+loot.map((v,i)=>db.items.includes(i)?'✦ '+v:'◇ 未发现').join('　'))}
 async function startIsland(){
   document.querySelector('main').inert=true
@@ -148,13 +151,14 @@ setInterval(()=>{
  animateLife()
  bars()
  idle()
+ heart.render(p,lifeMode)
  buddy.pulse()
  if(db.day.date!==new Date().toDateString())renderTasks()
  if(p?.end&&$('claim')){
-   if($('flight'))$('flight').value=1-(p.end-Date.now())/(dur[p.dest]*1000)
+   if($('flight'))$('flight').value=1-(p.end-saves.clock())/(dur[p.dest]*1000)
    $('claim').textContent=remain()
-   $('claim').disabled=p.end>Date.now()
+   $('claim').disabled=p.end>saves.clock()
  }
 },1000)
 }
-startIsland()
+initializeStudio()

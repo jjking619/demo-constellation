@@ -50,7 +50,9 @@ function openWorld(title,html){
  else openBox(title,html)
 }
 function paintHome(){
+ starPairs.paint()
  sky.dataset.theme=db.theme||0
+ renderVista()
  const list=db.display??(db.decor>=0?[db.decor]:[])
  $('deco').innerHTML=list.map(i=>ornament(i)).join('')
 }
@@ -59,6 +61,7 @@ function decorate(){
  openWorld('我的浮岛',`<p>岛屿风景 · 探索对应地点解锁</p><div class="scenes">${themes.map((name,i)=>
  `<button class="${(db.theme||0)===i?'lit':''}" ${!i||db.items.includes(i-1)?'':'disabled'} onclick="furnish(${i},true)">${i?landscape(i-1):'<div class="dusk">☽</div>'}${name}<small>${i?places[i-1]:'初始'}</small></button>`).join('')}</div>
  <p>陈列台 · 点击摆放或收起，可同时展示三件</p><div class="grid">${loot.map((name,i)=>`<button class="${list.includes(i)?'lit':''}" ${db.items.includes(i)?'':'disabled'} onclick="furnish(${i},false)">${ornament(i)}${name}<small>${list.includes(i)?'已摆放':db.items.includes(i)?'可摆放':'未获得'}</small></button>`).join('')}</div>`)
+ starPairs.garden()
 }
 function furnish(i,theme){
  if(theme){if(i&&!db.items.includes(i-1))return;db.theme=i}
@@ -92,11 +95,17 @@ const encounters=[
  ['水晶来客','小矿工迷了路，朝你晃了晃提灯。','为它指路','交换补给'],
  ['鲸歌电台','一段来自银河深处的旋律在岛上回荡。','陪它哼唱','寻找信号']
 ]
+const extraScenes=[
+ ['迷路的萤火虫','一只萤火虫绕着月光花兜圈，像在找回家的小路。','陪它回家','沿途采果'],
+ ['冰晶画室','晨光照进冰洞，墙上浮现出一幅尚未完成的星图。','一起画完','收集晶砂'],
+ ['远星邮差','一艘纸船载着没有落款的信，轻轻靠在浮岛边。','写封回信','帮忙送信']
+]
+function islandEvent(d){return (d.extra===true?extraScenes:encounters)[d.scene]}
 function surprise(){
  if(!ready())return
  const d=daily()
- if(d.scene==null){d.scene=Math.floor(Math.random()*3);save()}
- const [title,line,a,b]=encounters[d.scene]
+ if(d.scene==null){d.scene=Math.floor(Math.random()*3);d.extra=Math.random()<0.5;save()}
+ const [title,line,a,b]=islandEvent(d)
  openBox('今日奇遇 · '+title,landscape(d.scene)+'<p>'+line+'</p>'+
  (d.choice!=null?'<p>今天已选择「'+[a,b][d.choice]+'」，明天再见。</p>':
  `<div class="scenes"><button onclick="resolveScene(0)">${a}<small>亲密 +4 · 陪伴 +1</small></button><button onclick="resolveScene(1)">${b}<small>星粮 +3 · 探险 +1</small></button></div>`))
@@ -110,5 +119,5 @@ function resolveScene(choice){
  advancePath(choice,1)
  eventForPet('奇遇')
  box.close();draw();save()
- say(encounters[d.scene][choice+2]+' ✦ '+(choice?'获得 3 颗星粮':'亲密提升了！'))
+ say(islandEvent(d)[choice+2]+' ✦ '+(choice?'获得 3 颗星粮':'亲密提升了！'))
 }
