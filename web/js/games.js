@@ -26,11 +26,11 @@ function bonus(){
 }
 
 function ready(){if(busy)return false;if(!p){say('先孵化一只星灵吧！');return false}tick();if(p.sleep||p.end){say(p.sleep?'先唤醒星灵吧。':'星灵正在外面，先查看探索进度。');return false}return true}
-function remain(){let n=Math.ceil((p.end-Date.now())/1000);return n>0?'剩余 '+n+' 秒':'已返回，领取奖励'}
+function remain(){let n=Math.ceil((p.end-saves.clock())/1000);return n>0?'剩余 '+n+' 秒':'已返回，领取奖励'}
 function trips(){
  if(p?.end){
   const i=p.dest
-  openBox(places[i],landscape(i)+'<p>星灵正在远行，关闭网页后旅程继续。</p><progress id="flight" max="1" value="'+(1-(p.end-Date.now())/(dur[i]*1000))+'"></progress><button class="hot" id="claim" '+(p.end>Date.now()?'disabled':'')+' onclick="claim()">'+remain()+'</button>')
+  openBox(places[i],landscape(i)+'<p>星灵正在远行，关闭网页后旅程继续。</p><progress id="flight" max="1" value="'+(1-(p.end-saves.clock())/(dur[i]*1000))+'"></progress><button class="hot" id="claim" '+(p.end>saves.clock()?'disabled':'')+' onclick="claim()">'+remain()+'</button>')
   return
  }
  if(!ready())return
@@ -38,17 +38,19 @@ function trips(){
  `<button class="destination" onclick="depart(${i})">${landscape(i)}<b>${v} · ${i?dur[i]/60+' 分钟':'30 秒'}</b><small>${loot[i]} · 成长 +${15+i*5} · 星粮 +${2+i} · 邮册 ${(p.cards||[]).filter(c=>Math.floor(c/2)===i).length}/2</small></button>`).join(''))
 }
 function depart(i){
+ if(!saves.idle())return say('请等存档同步完成后再出发。')
  if(!ready())return
  box.close()
  if(p.e<20||p.h<10)return say('先喂食或休息，需要 20 能量和 10 饱食。')
- p.e-=20;p.h-=10;p.dest=i;p.end=Date.now()+dur[i]*1000
+ p.e-=20;p.h-=10;p.dest=i;p.end=saves.clock()+dur[i]*1000
  save();draw();say('我出发啦！可以切换到其他伙伴。')
 }
 function claim(){
- if(!p?.end||Date.now()<p.end)return
+ if(!p?.end||saves.clock()<p.end)return
+ if(!saves.idle())return say('请等存档同步完成后再领取。')
  const i=p.dest,previous=p.cards?.length||0,card=souvenir(i)
  advancePath(1,3)
- eventForPet('探索');task(2);buddy.rememberTrip(i);delete p.end;box.close()
+ eventForPet('探索');task(2);buddy.rememberTrip(i);delete p.end;heart.feel('proud');box.close()
  if(!db.items.includes(i))db.items.push(i)
  db.food+=2+i
  const message=loot[i]+' · 星粮 +'+(2+i+Number(previous===p.cards.length))+' · 成长 +'+(15+i*5)
@@ -71,6 +73,7 @@ function game(lines){
     if(!x)return say('没有接到星星，再试一次吧！')
     advancePath(2,2);eventForPet('游戏');task(1)
     db.food+=f
+    heart.feel('bright')
     reward(x,'挑战结束！星粮 +'+f+'，成长 +'+x)
   }
   if(lines){

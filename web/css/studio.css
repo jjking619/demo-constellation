@@ -100,3 +100,58 @@ body.monitor main{padding:0}
 #actions button{min-width:0;flex:1}
 @media(max-width:520px){#hint,#mood{font-size:11px;padding:4px 7px}.compact #sky{height:190px}.compact #hint{max-width:35%}.compact #lifeBar{margin:0}}
 @media(prefers-reduced-motion:reduce){#vista,#dust{translate:none!important;transition:none}}
+
+#vault{grid-column:1/-1;text-align:center;color:#a5bcd1;font-size:12px}
+#vault button{font-size:13px;padding:7px 14px}
+.point{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #ffffff20;font-size:13px;color:#cfe2f6;font-variant-numeric:tabular-nums}
+.point button{flex:none}
+
+/* V7.2 · Companion expressions */
+#sky #mood{color:var(--tone,#ffe4aa);display:flex;gap:7px;align-items:center}
+#mood:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+#invitation:not([hidden]){margin:0 18px 12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:12px;border:1px solid #72cddc40;border-radius:15px;background:linear-gradient(110deg,#1c354a,#202d48)}
+#inviteText{flex:1 1 155px;color:#e7faff;font-size:14px}
+#invitation button{padding:7px 11px;font-size:13px}
+#actions .bondOpen{color:#ffc7d8;border-color:#fbb5cb55;background:#402c44}
+.bonds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.bonds button{display:grid;place-items:center;gap:10px;font-size:14px;padding:15px 2px}
+.bonds b{font:32px serif;color:#ffd0dc}
+.bonds button:nth-child(2) b{color:#94e4ff}
+.bondHelp{font-size:13px;color:#b1c5db}
+#glints{position:absolute;left:50%;top:50%;pointer-events:none;width:0;height:0}
+#glints span{position:absolute;opacity:0;color:var(--tone);font-size:21px;text-shadow:0 0 12px currentColor;animation:bondLight 1.45s ease-out forwards}
+@keyframes bondLight{0%{transform:scale(.3)}30%{opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(.7);opacity:0}}
+#sky[data-response=hug] #pet svg,#sky[data-response=gentle] #pet svg{animation:bondLean 1.9s ease both}
+#sky[data-response=five] #pet svg{animation:bondBounce .7s ease-out 2}
+#sky[data-response=stars] #pet svg{animation:bondLook 2s ease}
+#sky[data-response=food] #pet svg{animation:bondNibble .42s ease 3}
+#sky[data-emotion=gentle] #pet{animation-duration:7s}
+#sky[data-emotion=warm] #pet .tail{animation-duration:4.4s}
+#sky[data-emotion=bright] #pet .tail{animation-duration:1.7s}
+#sky[data-emotion=curious] .gaze{translate:2px -4px}
+#sky:is([data-emotion=gentle],[data-emotion=warm]) .eyes{scale:1 .78;transform-origin:0 5px}
+#sky[data-emotion=lonely] .gaze{translate:0 4px}
+#sky[data-emotion=proud] #pet{filter:drop-shadow(0 0 19px #98ffdc66)}
+@keyframes bondLean{35%,70%{transform:translateY(3%) rotate(-8deg) scale(1.07)}}
+@keyframes bondLook{45%,75%{transform:translateY(-5%) rotate(11deg)}}
+@keyframes bondBounce{40%{transform:translateY(-10%) rotate(7deg)}80%{transform:scale(1.04,.94)}}
+@keyframes bondNibble{50%{transform:translateY(4%) scale(1.04,.96)}}
+@media(max-width:480px){#actions{gap:5px;padding-inline:10px}#actions button{font-size:14px;padding:10px 2px;white-space:nowrap}#invitation:not([hidden]){margin-inline:10px}#inviteText{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){#glints{display:none}#sky[data-response] #pet svg{animation:none!important}}
+
+#matches{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+#matches button{aspect-ratio:4/5;padding:6px;display:grid;place-items:center;font-size:30px;color:#bcdaf7;background:radial-gradient(ellipse,#314d78,#172741);border:1px solid #749aca77;box-shadow:inset 0 0 0 4px #101e31,inset 0 0 0 5px #accaff40}
+#matches .revealed{background:#22395a;border-color:#ffdb96}
+#matches .revealed:disabled{opacity:1;background:#10363e;border-color:#78dec7}
+#matches svg,.lamps svg{display:block;width:100%;max-width:65px;margin:auto}
+#matches svg{animation:revealStar .24s ease-out}
+@keyframes revealStar{from{transform:scaleX(.3);opacity:.2}}
+@media(prefers-reduced-motion:reduce){#matches svg{animation:none}}
+.pairPrize{text-align:center}
+.pairPrize svg{width:90px;filter:drop-shadow(0 0 15px #f4c37a70)}
+#garden{position:absolute;left:5%;bottom:15%;width:30%;display:flex;align-items:end;pointer-events:none;filter:drop-shadow(0 2px 8px #ffcb7a77)}
+#garden svg{width:33%;max-width:66px}
+.lamps [aria-pressed=true]{border-color:#7ae9d7;background:#16414b}
+#go #pairButton{background:linear-gradient(105deg,#192c47,#384666)}
+@media(max-width:760px){#go,.compact #go{grid-template-columns:1fr 1fr}#garden{bottom:9%;left:2%;width:35%}}
+@media(max-width:1060px){.compact #go{grid-template-columns:1fr 1fr}}

@@ -41,6 +41,13 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get("X-Island") != "1":
                 return self.send_error(403)
             return self.send(json.dumps(storage.observe(path.endswith("diary"))).encode())
+        if path == "/api/backups":
+            if self.headers.get("X-Island") != "1":
+                return self.send_error(403)
+            try:
+                return self.send(json.dumps(storage.snapshots()).encode())
+            except sqlite3.Error:
+                return self.send_error(503)
         if path == "/api/state":
             if self.headers.get("X-Island") != "1":
                 return self.send_error(403)
@@ -63,10 +70,18 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed() or self.headers.get("X-Island") != "1":
             return self.send_error(403)
-        if self.path not in ("/api/listen", "/api/speak", "/api/state"):
+        if self.path not in ("/api/listen", "/api/speak", "/api/state", "/api/backups"):
             return self.send_error(404)
         try:
             size = int(self.headers.get("Content-Length", 0))
+            if self.path == "/api/backups":
+                if not 0 < size <= 1024:
+                    return self.send_error(413)
+                self.connection.settimeout(10)
+                result=storage.snapshots(json.loads(self.rfile.read(size)))
+                if result is None:
+                    return self.send_error(409)
+                return self.send(json.dumps(result).encode())
             if self.path == "/api/state":
                 if not 0 < size <= 65536:
                     return self.send_error(413)
