@@ -142,12 +142,20 @@ dialog::backdrop{background:#040623bd;backdrop-filter:blur(6px)}
 #sky[data-act="观星"] .gaze{translate:0 -5px}
 #sky[data-act="观星"] #pet svg{rotate:-9deg}
 #sky[data-act="伸懒腰"] #pet svg{animation:stretch 6s infinite;transform-origin:50% 75%}
+#sky[data-act="探索小岛"] #pet svg{animation:roam 7s ease-in-out infinite}
+#sky[data-act="追星光"] #pet svg{animation:hop 1.4s infinite}
+#sky[data-act="追星光"] #garden{animation:twinkle 1.4s infinite}
+#sky:is([data-act="摆弄纪念品"],[data-act="想起你"]) #pet svg{animation:nuzzle 4s infinite}
+#sky[data-act="摆弄纪念品"] #deco{animation:twinkle 2.8s infinite}
+#sky[data-act="想起你"] .gaze{translate:0 -3px}
 #sky[data-mood="sad"] .eyes{scale:1 .65;transform-origin:center}
 #sky[data-mood="hungry"] .gaze{translate:0 4px}
 @keyframes hop{0%,48%,100%{translate:0 0}22%{translate:0 -12%;rotate:6deg}40%{scale:1.08 .94}}
 @keyframes nuzzle{25%{rotate:-8deg}75%{rotate:8deg}}
 @keyframes stretch{30%{scale:.93 1.11}55%{scale:1.07 .94}}
-@media(prefers-reduced-motion:reduce){#sky #pet svg{animation:none!important}}
+@keyframes roam{25%{translate:-18% 0;rotate:-6deg}75%{translate:18% 0;rotate:6deg}}
+@keyframes twinkle{50%{filter:brightness(1.5) drop-shadow(0 0 8px #ffe6a0)}}
+@media(prefers-reduced-motion:reduce){#sky #pet svg,#sky #garden,#sky #deco{animation:none!important}}
 
 #world{display:flex;gap:6px;padding:10px;background:#151b36}
 #world button{flex:1;color:#cfe7ff;padding:10px 2px;font-size:clamp(12px,2vw,14px)}

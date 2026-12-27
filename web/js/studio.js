@@ -181,11 +181,12 @@ function initializeStudio(){
    }
    const info=(await obtainLife('life'))[id]
    $('linkStatus').textContent=p?'':'请在控制页孵化或选择星灵'
+   const feeling=heart.render(snapshot.state?.pets[id],info?.mode||'',true,snapshot.serverTime||Date.now())
    const act=info?.mode||''
    sky.dataset.act=act
    const state=p?.sleep?'sleep':p?.end?'trip':Date.now()<happyUntil?'happy':act==='打盹'?'sleep':''
    $('clock').textContent=new Date().toTimeString().slice(0,5)
-   $('caption').textContent=names[id]+' · '+(act||'等待孵化')
+   $('caption').textContent=names[id]+' · '+(act&&act!==feeling?feeling+' · '+act:feeling)
    if(previous!==state+id){
     previous=state+id
     sky.dataset.mood=state

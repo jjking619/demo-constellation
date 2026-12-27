@@ -5,8 +5,9 @@ function eventForPet(action){
   if(!saves.local())moments.push([String(id),action])
 }
 const saves = (() => {
+  let offset=0
   let revision = 0, localOnly = false, writing = false, pending = false, conflict = false
-  let migrated = false, retry
+  let migrated = false, retry, flight=null
   const status = $('save')
   const label = message => { status.textContent = message }
 
@@ -25,6 +26,7 @@ const saves = (() => {
       if (r.ok) {
         const data = await r.json()
         revision = data.revision
+        if(data.serverTime)offset=data.serverTime-Date.now()
         if (data.state) {
           db = data.state
           label('已从 M2 载入 · 存档版本 '+revision)
@@ -61,21 +63,24 @@ const saves = (() => {
     writing = true
     label('正在保存到 M2…')
     try {
-      while (pending) {
-        pending = false
-        const events=moments.slice(0,256)
+      while (pending || flight) {
+        if (!flight) pending = false
+        if (!flight) {
+          const events=moments.slice(0,256)
+          flight={body:JSON.stringify({revision,state:db,events}),count:events.length}
+        }
         const r = await fetch('/api/state', {
           method:'POST', headers:{'Content-Type':'application/json','X-Island':'1'},
-          body:JSON.stringify({revision,state:db,events}), keepalive:true,
+          body:flight.body, keepalive:true,
           signal:AbortSignal.timeout(12000)
         })
-        if (r.status === 409) {
+        if ([400,409,413].includes(r.status)) {
           conflict = true
           pending = false
           document.querySelector('main').inert = true
           if (box.open) box.close()
           const warning = document.createElement('dialog')
-          warning.innerHTML = '<h2>另一页面已保存新进度</h2><p>当前操作未写入。重新载入后将使用 M2 的最新存档。</p><button class="hot">载入最新存档</button>'
+          warning.innerHTML = '<h2>存档冲突或操作未通过校验</h2><p>当前操作未写入。重新载入后将使用 M2 的最新存档。</p><button class="hot">载入最新存档</button>'
           warning.querySelector('button').onclick = () => location.reload()
           warning.oncancel = e => e.preventDefault()
           document.body.append(warning)
@@ -85,20 +90,20 @@ const saves = (() => {
         }
         if (!r.ok) throw Error('Write failed')
         revision = (await r.json()).revision
-        moments.splice(0,events.length)
+        moments.splice(0,flight.count)
+        flight=null
         if(moments.length)pending=true
         refreshLife()
       }
       label((migrated?'旧存档已导入 · ':'')+'已保存到 M2 · 版本 '+revision)
     } catch {
       label('尚未保存，请保持页面打开。连接恢复后自动重试。')
-      pending = true
       retry = setTimeout(flush, 4000)
     } finally { writing = false }
   }
   window.addEventListener('beforeunload', e => {
-    if (pending || writing) { e.preventDefault(); e.returnValue = '' }
+    if (pending || writing || flight) { e.preventDefault(); e.returnValue = '' }
   })
-  return {open,save,local:()=>localOnly}
+  return {open,save,local:()=>localOnly,idle:()=>!writing&&!pending&&!flight&&!conflict,revision:()=>revision,clock:()=>Date.now()+offset}
 })()
 function save(){ saves.save() }
