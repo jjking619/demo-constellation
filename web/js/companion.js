@@ -78,10 +78,12 @@ function createCompanion(){
       reply('记忆簿已经更新。',false)
     }
     $('forget').onclick=()=>{
-      if(!confirm('清空当前星灵的称呼、喜好、约定、心情、相遇记录、日记及习惯？养成进度和藏品会保留。'))return
+      if(!confirm('清空当前星灵的称呼、喜好、约定、心情、相遇记录、日记及习惯？养成进度和藏品会保留。为保护隐私，岛内的全部恢复点也会清除。'))return
       stopVoice()
       eventForPet('清空')
       delete p.memory
+      delete p.trace
+      heart.reset()
       log.replaceChildren()
       input.value=''
       save()
@@ -113,7 +115,10 @@ function createCompanion(){
   function answer(text){
     const t=text.trim().replace(/[。！？，,.!?]+$/u,'').trim()
     const m=memo()
-    if(/^(帮助|你会什么|怎么玩)$/.test(t))return '试试说「我叫小安」「我喜欢骑车」「记住周末去露营」「我累了」「喂食」「摸摸」「睡觉」「醒醒」「你饿吗」「去探索」「25分钟后提醒我休息」。'
+    if(/^(你心情怎么样|你开心吗|你现在什么心情|心情如何|你感觉怎么样)$/.test(t))return heart.describe()
+    if(/^(抱抱|抱一下|抱抱我|击掌|一起观星|看星星|一起看星星)$/.test(t))
+      return heart.respond(t.startsWith('抱')?'hug':t==='击掌'?'five':'stars')
+    if(/^(帮助|你会什么|怎么玩)$/.test(t))return '试试说「我叫小安」「我喜欢骑车」「记住周末去露营」「我累了」「抱抱」「击掌」「一起观星」「你心情怎么样」「喂食」「摸摸」「睡觉」「醒醒」「你饿吗」「去探索」「25分钟后提醒我休息」。'
     if(/你还记得|记得我|我叫什么|我是谁|我喜欢什么|我说过什么|我的喜好/.test(t))return recall()
     if(/^(你是谁|你叫什么|你的性格|介绍自己|你是什么性格)/.test(t))return '我是'+signs[id][0]+'的'+names[id]+'，性格'+role()[0]+'。'+role()[1]
     let match=t.match(/^(?:我叫|叫我|我的名字是|以后叫我)\s*(.+)$/)
@@ -139,6 +144,7 @@ function createCompanion(){
     }
     if(/^(好多了|好些了|好点了)$/.test(t)&&m.feeling){
       m.feeling='好多了'
+      heart.feel('warm')
       save()
       return call()+'听你这么说我就放心了。'+role()[3]
     }
@@ -152,7 +158,7 @@ function createCompanion(){
       care(action)
       return $('msg').textContent
     }
-    if(/^(去探索|开始探索|星际探索|打开探索)$/.test(t)){
+    if(/^(去探索|开始探索|星际探索|星际旅行|去旅行|打开探索)$/.test(t)){
       if(p.sleep)return '先叫醒我吧。'
       trips()
       return p.end?remain():'出发前选一个目的地吧。'
@@ -162,13 +168,18 @@ function createCompanion(){
       const feeling=/不累|不困|不难过|不伤心/.test(t)?'好多了':/不开心|不高兴|难过|伤心|烦|焦虑|压力|低落/.test(t)?'有点难过':/累|疲惫|困/.test(t)?'有点累':/开心|高兴|快乐|好起来|好多了/.test(t)?'很开心':''
       if(feeling){
         m.feeling=feeling
-        save()
+        const glad=feeling==='好多了'||feeling==='很开心'
         if(!p.sleep&&!p.end){
           clearTimeout(timer)
-          face='happy'
+          heart.feel(glad?'bright':'gentle')
+          face=glad?'happy':''
+          lastState=''
           updateMood()
+          heart.render(p,lifeMode)
+          heart.fx(glad?'five':'gentle')
           timer=setTimeout(()=>{face='';updateMood()},1800)
         }
+        save()
         return call()+(['好多了','很开心'].includes(feeling)?'这份开心我也收到啦！'+role()[3]:role()[2])
       }
     }
@@ -180,6 +191,7 @@ function createCompanion(){
     stopVoice()
     lastTouch=Date.now()
     updateMood()
+    heart.cancel()
     line(text,true)
     eventForPet('聊天')
     reply(answer(text))
@@ -191,6 +203,7 @@ function createCompanion(){
   $('initiative').checked=settings.auto
   $('initiative').onchange=e=>{
     settings.auto=e.target.checked
+    if(!settings.auto)heart.cancel()
     nextPrompt=Date.now()+35000
     save()
     reply(settings.auto?'好，我会偶尔来找你。':'我会安静陪着你，已设的休息提醒仍然有效。',false)
@@ -216,7 +229,7 @@ function createCompanion(){
     round=0
     const intro=returning&&m.feeling&&!['好多了','很开心'].includes(m.feeling)?'上次你说'+m.feeling+'，今天好些了吗？':
       m.like?'我记得你喜欢'+m.like+'。'+role()[1]:role()[1]
-    if(settings.auto)reply(call()+intro,false)
+    if(settings.auto&&!heart.quiet())reply(call()+intro,false)
     else reply('安静陪伴中，想聊天时随时叫我。',false)
     updateClock()
   }
@@ -240,7 +253,7 @@ function createCompanion(){
       reply(call()+'时间到啦！放松一下肩膀，喝口水吧。')
       return
     }
-    if(!settings.auto||p.sleep||now-lastReply<18000||input.value.trim())return
+    if(!settings.auto||p.sleep||heart.quiet()||now-lastReply<18000||input.value.trim()||document.activeElement===input)return
     const state=mood()
     const cues={
       hungry:'肚子咕咕叫，能给我一颗星粮吗？',
@@ -250,21 +263,34 @@ function createCompanion(){
     }
     if(cues[state]&&lastEvent!==state){
       lastEvent=state
-      reply(call()+cues[state])
+      const ask=state==='sad'?heart.invite():''
+      reply(call()+(ask||cues[state]))
       nextPrompt=now+180000
       return
     }
     if(!cues[state])lastEvent=''
     if(state!=='idle'||now<nextPrompt||now-lastReply<30000||now-lastTouch<9000)return
     const m=memo()
+    if(round%2===0){
+      const ask=heart.invite()
+      if(ask){
+        reply(call()+ask)
+        round++
+        nextPrompt=now+180000
+        return
+      }
+    }
     const prompts=[role()[3]]
     if(lifeMode==='等你回家')prompts.push('这个点我们常常在一起，今天也陪你看星星。')
     if(lifeMode==='撒娇')prompts.push('我挪过来一点，你摸摸我的头好不好？')
+    if(lifeMode==='探索小岛')prompts.push('我刚绕岛走了一圈，要不要听听我发现了什么？')
+    if(lifeMode==='追星光')prompts.push('花园的星光一闪一闪的，陪我追一会儿吧！')
+    if(lifeMode==='摆弄纪念品')prompts.push('我在擦旅行带回的纪念品，还记得那次出发吗？')
     if(m.wish)prompts.push('你让我记住「'+m.wish+'」，有新进展吗？')
     if(m.like)prompts.push('今天有时间享受一下你喜欢的'+m.like+'吗？')
     if(m.feeling&&!['好多了','很开心'].includes(m.feeling))prompts.push('刚才你说'+m.feeling+'，现在好些了吗？')
     prompts.push('要不要稍微休息一下，看看远处？')
-    reply(call()+prompts[round++%prompts.length])
+    reply(call()+prompts[Math.floor(round++/2)%prompts.length])
     nextPrompt=now+180000
   }
   return {greet,pulse,rememberTrip:i=>{memo().keepsake=loot[i]},tempo:()=>role()[4]}
