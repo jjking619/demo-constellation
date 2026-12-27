@@ -105,6 +105,8 @@ body.monitor main{padding:0}
 #vault button{font-size:13px;padding:7px 14px}
 .point{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #ffffff20;font-size:13px;color:#cfe2f6;font-variant-numeric:tabular-nums}
 .point button{flex:none}
+.pairUrl{font-family:ui-monospace,monospace;color:#9ee9f5;user-select:all;word-break:break-all}
+.pairCode{font:600 44px/1.2 ui-monospace,monospace;letter-spacing:.25em;text-align:center;color:#ffdf96;margin:16px 0 4px}
 
 /* V7.2 · Companion expressions */
 #sky #mood{color:var(--tone,#ffe4aa);display:flex;gap:7px;align-items:center}

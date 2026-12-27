@@ -1,12 +1,15 @@
-import os,tempfile,time,sqlite3,unittest,copy,sys
+import os,tempfile,time,sqlite3,unittest,copy,sys,json,threading,http.client
 from collections import Counter
 from contextlib import closing
 from datetime import datetime
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 sys.path.insert(0,str(Path(__file__).resolve().parent/'backend'))
 import storage
 import life
+import remote
+import server
 class Saves(unittest.TestCase):
  def setUp(self):
     tmp=tempfile.TemporaryDirectory()
@@ -121,4 +124,97 @@ class Saves(unittest.TestCase):
         self.write(1)
         hungry=storage.observe(background=True)['2']
         self.assertEqual((hungry['mode'],storage.read()['state']['food']),('想吃星粮',5))
+class Remote(unittest.TestCase):
+ def setUp(self):
+    Saves.setUp(self)
+    remote.init()
+    remote.offer=None
+    remote.display=-1e9
+    for store in (remote.queue,remote.sent,remote.results,remote.active):store.clear()
+    storage.write(dict(revision=0,state=self.state,events=[]))
+ def paired(self,role):
+    remote.invite(role)
+    got=remote.pair(remote.pending()['code'],'p')
+    return got['token'],remote.device(got['token'])
+ def test_pairing(self):
+    self.assertIsNone(remote.pair('000000','x'))
+    remote.invite('view')
+    code=remote.pending()['code']
+    wrong=str((int(code)+1)%10**6).zfill(6)
+    for _ in range(remote.TRIES):self.assertIsNone(remote.pair(wrong,'x'))
+    self.assertIsNone(remote.pair(code,'x'))
+    remote.invite('view')
+    code=remote.pending()['code']
+    later=time.monotonic()+remote.CODE_TTL+1
+    with mock.patch.object(remote.time,'monotonic',return_value=later):
+        self.assertIsNone(remote.pair(code,'x'))
+    got=remote.pair(code,' 小安\x00的手机 ')
+    self.assertEqual((got['role'],got['name']),('view','小安的手机'))
+    self.assertIsNone(remote.pair(code,'again'))
+    with closing(sqlite3.connect(storage.FILE)) as c:
+        self.assertNotIn(got['token'],str(c.execute('SELECT * FROM devices').fetchall()))
+    with self.assertRaises(PermissionError):remote.enqueue(remote.device(got['token']),'feed')
+ def test_commands(self):
+    token,dev=self.paired('control')
+    self.assertIn('error',remote.enqueue(dev,'feed'))
+    self.assertEqual(remote.inbox(),[])
+    n=remote.enqueue(dev,'switch',3)['id']
+    for bad in (('switch',12),('switch','3'),('save',None)):
+        with self.assertRaises(ValueError):remote.enqueue(dev,*bad)
+    self.assertEqual(remote.inbox(),[dict(id=n,cmd='switch',arg=3)])
+    self.assertEqual(remote.inbox(),[])
+    remote.done(dict(id=n,msg='已切换'))
+    info=remote.status(dev)
+    self.assertEqual(info['results'],[dict(id=n,cmd='switch',msg='已切换')])
+    self.assertEqual((info['island']['food'],info['island']['pets'][0]['sign'],info['display']),(5,2,True))
+    self.assertEqual(storage.read()['revision'],1)
+    remote.manage(dict(action='role',id=dev['id'],role='view'))
+    with self.assertRaises(PermissionError):remote.enqueue(remote.device(token),'feed')
+    remote.manage(dict(action='revoke',id=dev['id']))
+    self.assertIsNone(remote.device(token))
+ def test_play(self):
+    token,dev=self.paired('control')
+    remote.inbox()
+    for bad in (('scene',2),('trip',3),('trip',-2),('game',26),('game',True)):
+        with self.assertRaises(ValueError):remote.enqueue(dev,*bad)
+    ids=[remote.enqueue(dev,*c)['id'] for c in (('scene',-1),('trip',-1),('wish',5),('game',0))]
+    self.assertIn('error',remote.enqueue(dev,'game',3))
+    self.assertEqual([(q['cmd'],q['arg']) for q in remote.inbox()],[('scene',-1),('trip',-1),('wish',None),('game',0)])
+    later=time.monotonic()+remote.GAP+1
+    with mock.patch.object(remote.time,'monotonic',return_value=later):
+        remote.inbox()
+        self.assertIn('id',remote.enqueue(dev,'game',3))
+    info=remote.status(dev)['island']
+    self.assertEqual((info['items'],info['wins'],info['pets'][0]['trip'],info['pets'][0]['left']),([],0,None,0))
+ def test_lan(self):
+    srv=ThreadingHTTPServer(('127.0.0.1',0),server.Phone)
+    threading.Thread(target=srv.serve_forever,daemon=True).start()
+    self.addCleanup(srv.server_close)
+    self.addCleanup(srv.shutdown)
+    def call(method,path,body=None,token=None):
+        c=http.client.HTTPConnection('127.0.0.1',srv.server_port,timeout=5)
+        h={'X-Island':'1','Content-Type':'application/json'}
+        if token:h['Authorization']='Bearer '+token
+        c.request(method,path,body if body is None else json.dumps(body),h)
+        r=c.getresponse()
+        data=r.read()
+        c.close()
+        return r.status,data
+    for path in ('/api/state','/api/backups','/api/remote','/api/life','/js/pet.js','/js/storage.js'):
+        self.assertEqual(call('GET',path)[0],404)
+    for path in ('/index.html','/hologram.html','/phone.html'):
+        self.assertEqual(call('GET',path)[0],200)
+    self.assertEqual(call('GET','/pet.html?sign=2')[0],302)
+    self.assertEqual(call('POST','/api/state',dict(revision=1,state=self.state))[0],404)
+    self.assertEqual(call('GET','/api/status')[0],401)
+    self.assertEqual(call('GET','/api/status',token='x'*43)[0],401)
+    self.assertEqual(call('POST','/api/command',dict(cmd='feed'))[0],401)
+    self.assertEqual(call('POST','/api/pair',dict(code='123456'))[0],403)
+    remote.invite('control')
+    status,data=call('POST','/api/pair',dict(code=remote.pending()['code'],name='phone'))
+    token=json.loads(data)['token']
+    status,data=call('GET','/api/status',token=token)
+    self.assertEqual((status,json.loads(data)['role']),(200,'control'))
+    self.assertEqual(call('GET','/phone.html')[0],200)
+    self.assertEqual(storage.read()['revision'],1)
 if __name__=='__main__':unittest.main()

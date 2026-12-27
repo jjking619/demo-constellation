@@ -59,6 +59,13 @@ function claim(){
 }
 box.onclose=()=>{if(!box.open)clearInterval(loop)}
 
+function showerWin(x,f){
+  advancePath(2,2);eventForPet('游戏');task(1)
+  db.food+=f
+  heart.feel('bright')
+  reward(x,'挑战结束！星粮 +'+f+'，成长 +'+x)
+}
+
 // A round owns its field. Ignore late callbacks after closing or replacing the dialog.
 function game(lines){
   clearInterval(loop)
@@ -71,10 +78,7 @@ function game(lines){
     clearInterval(loop)
     box.close()
     if(!x)return say('没有接到星星，再试一次吧！')
-    advancePath(2,2);eventForPet('游戏');task(1)
-    db.food+=f
-    heart.feel('bright')
-    reward(x,'挑战结束！星粮 +'+f+'，成长 +'+x)
+    showerWin(x,f)
   }
   if(lines){
     const pts=paths[id]

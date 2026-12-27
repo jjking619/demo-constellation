@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>星灵岛 · Astral Isle V7.4</title>
+<title>星灵岛 · Astral Isle V8</title>
 <link rel="stylesheet" href="css/pet.css">
 <link rel="stylesheet" href="css/studio.css">
 </head>
@@ -52,7 +52,7 @@
 <button id="pairButton" onclick="starPairs.play()"><svg aria-hidden="true" viewBox="0 0 80 80"><rect x="16" y="14" width="36" height="48" rx="7" fill="#808ade" transform="rotate(-14 34 38)"/><g transform="rotate(12 48 40)"><rect x="30" y="16" width="36" height="48" rx="7" fill="#203958" stroke="#9ee9f5" stroke-width="2"/><path d="M48 24L52 36L62 40L52 44L48 56L44 44L34 40L44 36Z" fill="#ffde95"/></g></svg><b>星光翻牌</b><small>配齐四对 · 解锁花园</small></button>
 <button onclick="trips()"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="24" fill="#a08bfc"/><path d="M19 28Q41 44 57 23M17 41Q40 56 63 36" fill="none" stroke="#caadff" stroke-width="6"/><ellipse cx="40" cy="41" rx="38" ry="9" fill="none" stroke="#ffe9c0" stroke-width="3" transform="rotate(-25 40 41)"/></svg><b>星际旅行</b><small>出发寻宝 · 装扮家园</small></button>
 </div>
-<div id="save"></div><footer id="vault"><button onclick="backups()">存档管理</button> · V7.4</footer>
+<div id="save"></div><footer id="vault"><button onclick="backups()">存档管理</button> · <button onclick="pairing()">手机配对</button> · V8</footer>
 </main>
 <dialog id="box"><div class="row"><h2 id="title"></h2><button onclick="box.close()">关闭</button></div><div id="body"></div></dialog>
 <script src="js/data.js"></script>
@@ -65,6 +65,7 @@
 <script src="js/world.js"></script>
 <script src="js/studio.js"></script>
 <script src="js/backups.js"></script>
+<script src="js/link.js"></script>
 <script src="js/heart.js"></script>
 <script src="js/pairs.js"></script>
 <script src="js/pet.js"></script>

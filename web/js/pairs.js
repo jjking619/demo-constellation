@@ -60,6 +60,17 @@ const starPairs=(()=>{
       if(toggle(db,Number(b.dataset.lamp))){paint();save();decorate()}
    }
  }
+ function win(){
+   const count=db.pairWins=Math.min(wins(db)+1,999999)
+   const item=props.find(([,n])=>n===count)
+   db.food+=2
+   advancePath(2,2)
+   eventForPet('游戏')
+   task(1)
+   heart.feel('bright')
+   reward(8,'翻牌完成！星粮 +2，成长 +8')
+   return {count,item,next:props.find(([,n])=>n>count)}
+ }
  function play(){
    if(!ready())return
    const cards=deck(),session=round(cards),owner=p
@@ -72,15 +83,7 @@ const starPairs=(()=>{
      b.setAttribute('aria-label','第 '+(i+1)+' 张，未翻开')
    }
    function finish(tries){
-     const count=db.pairWins=Math.min(wins(db)+1,999999)
-     const item=props.find(([,n])=>n===count)
-     db.food+=2
-     advancePath(2,2)
-     eventForPet('游戏')
-     task(1)
-     heart.feel('bright')
-     reward(8,'翻牌完成！星粮 +2，成长 +8')
-     const next=props.find(([,n])=>n>count)
+     const {count,item,next}=win()
      openWorld('星光翻牌 · 完成','<div class="pairPrize">'+icon(item?item[2]:shapes[1])+'<h3>'+(item?'解锁了'+item[0]:'四对星象全部点亮')+'</h3><p>'+tries+' 次尝试 · 星粮 +2 · 成长 +8</p><p>'+(next?'再通关 '+(next[1]-count)+' 次解锁'+next[0]:'星光花园的装饰已全部解锁')+'</p><button class="hot" onclick="decorate()">布置花园</button> <button id="anotherPair">再玩一次</button></div>')
      $('anotherPair').onclick=()=>{box.close();play()}
    }
@@ -112,5 +115,5 @@ const starPairs=(()=>{
      }
    })
  }
- return {play,paint,garden,round,deck,placed,toggle,wins}
+ return {play,win,paint,garden,round,deck,placed,toggle,wins}
 })()
