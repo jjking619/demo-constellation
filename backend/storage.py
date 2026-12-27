@@ -118,7 +118,7 @@ def write(data):
         pets=data['state']['pets']
         life.record(conn,data.get('events',[]),pets,now)
         for k,p in pets.items():
-            life.daily(conn,k,p,now)
+            life.daily(conn,k,p,now,data['state'])
         return revision+1
 
 
@@ -133,8 +133,10 @@ def observe(journal=False, background=False):
         result={}
         for k,p in state['pets'].items():
             if background:
-                life.daily(c,k,p,now)
-            result[k]=life.profile(c,k,p,now)
+                life.daily(c,k,p,now,state)
+            result[k]=life.profile(c,k,p,now,state)
+            if background:
+                life.wander(c,k,result[k],now)
             if journal:
                 result[k]['pages']=life.history(c,k)
         # Deterministic elapsed time is not a user edit. Keep the CAS revision.

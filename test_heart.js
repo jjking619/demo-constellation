@@ -11,6 +11,8 @@ function checkHeart(r){
   check(r.read(q,t)==='serene','legacy save')
   check(r.suggest(q,2,'',t,0)==='stars','Gemini')
   check(r.suggest(q,2,'',t,1)!=='stars','rotation')
+  check(r.read(q,t,'探索小岛')==='curious'&&r.read(q,t,'想起你')==='warm'&&r.read(q,t,'追星光')==='bright','autonomy mood')
+  check(r.suggest(q,0,'探索小岛',t,0)==='stars'&&r.suggest(q,2,'追星光',t,0)==='five','autonomy invite')
   check(r.suggest({...q,m:28},2,'',t,0)==='hug','lonely')
   check(r.suggest({...q,sleep:true},2,'',t,1)===null,'sleep')
   check(r.suggest({...q,h:3},2,'',t,1)===null,'food first')

@@ -58,7 +58,7 @@ function follow(e,travel){
  lightTimer=setTimeout(()=>light.hidden=true,1050)
 }
 sky.addEventListener('pointermove',e=>follow(e,false))
-sky.addEventListener('click',e=>{if(!pet.contains(e.target))follow(e,true)})
+sky.addEventListener('click',e=>{if(!e.target.closest('button'))follow(e,true)})
 const say=s=>$('msg').textContent=s,level=q=>!q?0:q.x>=100?3:q.x>=35?2:1,phase=['星灵蛋','幼生期','成长期','守护形态'],places=['月光森林','水晶星球','银河深处'],loot=['月光花','星晶石','银河羽'],dur=[30,180,600]
 // Simulation time is persisted with each pet, including while other pets are selected.
 function tick(){

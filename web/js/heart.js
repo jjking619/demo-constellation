@@ -27,8 +27,9 @@ const heartRules = (() => {
     if(t && Object.hasOwn(lifetime,t.kind) && Number.isFinite(t.at) &&
         now>=t.at && now-t.at<minute*lifetime[t.kind])return t.kind
     if(q.m<35)return 'lonely'
-    if(mode==='观星')return 'curious'
-    if(mode==='撒娇'||mode==='等你回家')return 'warm'
+    if(mode==='观星'||mode==='探索小岛')return 'curious'
+    if(['撒娇','等你回家','想起你','摆弄纪念品'].includes(mode))return 'warm'
+    if(mode==='追星光')return 'bright'
     if(q.m>=85 && q.e>=60)return 'bright'
     return 'serene'
   }
@@ -37,7 +38,7 @@ const heartRules = (() => {
     if(['away','home','sleep','egg','tired','hungry'].includes(state))return null
     if(['lonely','gentle'].includes(state))return 'hug'
     const order=['five','hug','stars']
-    const first=mode==='观星'?2:mode==='撒娇'||mode==='等你回家'?1:[0,1,2,1,0,2,1,2,0,1,2,2][sign]
+    const first=mode==='观星'||mode==='探索小岛'?2:['撒娇','等你回家','想起你'].includes(mode)?1:mode==='追星光'?0:[0,1,2,1,0,2,1,2,0,1,2,2][sign]
     return order[(first+round)%3]
   }
   function respond(q,action,now){

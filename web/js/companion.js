@@ -283,6 +283,9 @@ function createCompanion(){
     const prompts=[role()[3]]
     if(lifeMode==='等你回家')prompts.push('这个点我们常常在一起，今天也陪你看星星。')
     if(lifeMode==='撒娇')prompts.push('我挪过来一点，你摸摸我的头好不好？')
+    if(lifeMode==='探索小岛')prompts.push('我刚绕岛走了一圈，要不要听听我发现了什么？')
+    if(lifeMode==='追星光')prompts.push('花园的星光一闪一闪的，陪我追一会儿吧！')
+    if(lifeMode==='摆弄纪念品')prompts.push('我在擦旅行带回的纪念品，还记得那次出发吗？')
     if(m.wish)prompts.push('你让我记住「'+m.wish+'」，有新进展吗？')
     if(m.like)prompts.push('今天有时间享受一下你喜欢的'+m.like+'吗？')
     if(m.feeling&&!['好多了','很开心'].includes(m.feeling))prompts.push('刚才你说'+m.feeling+'，现在好些了吗？')
