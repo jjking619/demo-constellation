@@ -190,7 +190,7 @@ class Phone(Handler):
             data = self.body(256)
             if not isinstance(data, dict):
                 raise ValueError()
-            result = remote.enqueue(dev, data.get("cmd"), data.get("arg"))
+            result = remote.enqueue(dev, data.get("cmd"), data.get("arg"), data.get("nonce"))
             self.send(json.dumps(result, ensure_ascii=False).encode())
         except PermissionError:
             self.send_error(403)

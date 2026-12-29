@@ -62,21 +62,20 @@ function render(d){
  }
  if(document.activeElement!==pick)pick.value=isle.id
  $('sleepBtn').textContent=pet?.sleep?'唤醒':'睡觉'
- const control=d.role==='control'&&d.display
- for(const b of $('controls').querySelectorAll('button'))b.disabled=!control||!pet||pet.away
+ const control=d.role==='control'
+ for(const b of $('controls').querySelectorAll('button'))b.disabled=!control||!pet||pet.away||(b.dataset.cmd==='immerse'&&!d.display)
  pick.disabled=!control
  renderMore(isle,pet,control)
  $('log').replaceChildren(...d.results.slice().reverse().map(r=>{const el=document.createElement('p');el.textContent='✓ '+r.msg;return el}))
- $('link').textContent=d.display?'● 已连接':'● 已连接 · 展示端未打开'
+ $('link').textContent=d.display?'● 已连接':'● 已连接 · 展示端未打开，仍可照料'
  const latest=d.results[d.results.length-1]
  if(lastResult===null)lastResult=latest?.id||0
- else if(latest&&latest.id!==lastResult){
-   note('展示端：'+latest.msg)
+ else if(latest&&latest.id>lastResult){
+   note(latest.msg)
    react(latest.msg)
    lastResult=latest.id
  }
  if(d.role!=='control')note('当前为仅查看权限，可在展示端「手机配对」中允许操作。')
- else if(!d.display)note('M2 上的星灵岛页面未打开，暂时不能操作。')
 }
 function drawPet(pet,isle){
  const stage=$('stage')
@@ -103,7 +102,7 @@ function drawPet(pet,isle){
 }
 function canAct(){
  const pet=last?.island.pets.find(q=>q.sign===last.island.id)
- return last?.role==='control'&&last.display&&pet&&!pet.away&&!pet.sleep?pet:null
+ return last?.role==='control'&&pet&&!pet.away&&!pet.sleep?pet:null
 }
 function react(msg){
  const b=$('bubble')
@@ -220,15 +219,25 @@ async function poll(){
 }
 async function send(cmd,arg){
  note('正在发送…')
- try{
-   const r=await api('command',arg===undefined?{cmd}:{cmd,arg})
-   if(r.status===401)return forget('配对已失效，请重新配对。')
-   if(r.status===403)return note('当前为仅查看权限。')
-   if(!r.ok)throw Error()
-   const d=await r.json()
-   note(d.error||'已发送，等待展示端执行…')
-   setTimeout(poll,1200)
- }catch{note('发送失败，请检查网络。')}
+ // The same nonce on a retry returns the first result instead of a second reward.
+ const nonce=Date.now().toString(36)+Math.random().toString(36).slice(2,10)
+ for(let attempt=0;attempt<2;attempt++){
+   try{
+     const r=await api('command',arg===undefined?{cmd,nonce}:{cmd,arg,nonce})
+     if(r.status===401)return forget('配对已失效，请重新配对。')
+     if(r.status===403)return note('当前为仅查看权限。')
+     if(!r.ok)throw Error()
+     const d=await r.json()
+     if(d.msg){
+       lastResult=Math.max(lastResult||0,d.id)
+       note(d.msg)
+       react(d.msg)
+     }else note(d.error||'已发送，等待展示端执行…')
+     setTimeout(poll,d.msg?300:1200)
+     return
+   }catch{}
+ }
+ note('发送失败，请检查网络。')
 }
 $('controls').onclick=e=>{const b=e.target.closest('button[data-cmd]');if(b&&!b.disabled)send(b.dataset.cmd)}
 $('more').onclick=e=>{
@@ -239,7 +248,7 @@ $('more').onclick=e=>{
 }
 $('pet').onclick=()=>{
  const pet=last?.island.pets.find(q=>q.sign===last.island.id)
- if(!pet||last.role!=='control'||!last.display||pet.away)return
+ if(!pet||last.role!=='control'||pet.away)return
  const el=$('pet')
  el.classList.remove('poke');void el.offsetWidth;el.classList.add('poke')
  if(!pet.sleep)hearts()

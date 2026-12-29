@@ -7,9 +7,34 @@ function eventForPet(action){
 const saves = (() => {
   let offset=0
   let revision = 0, localOnly = false, writing = false, pending = false, conflict = false
-  let migrated = false, retry, flight=null
+  let migrated = false, retry, flight=null, syncing=false, synced=()=>{}
   const status = $('save')
   const label = message => { status.textContent = message }
+
+  // Phone commands settle on M2 and bump the revision; take the newer save as-is.
+  function adopt(data) {
+    revision = data.revision
+    if(data.serverTime)offset=data.serverTime-Date.now()
+    const settings=db.companion
+    db = data.state
+    if(settings)db.companion=Object.assign(settings,db.companion)
+    moments.length=0
+    synced()
+  }
+
+  async function sync(note) {
+    if (localOnly || syncing || writing || pending || flight || conflict) return false
+    syncing = true
+    try {
+      const r = await fetch('/api/state', {headers:{'X-Island':'1'}, cache:'no-store', signal:AbortSignal.timeout(8000)})
+      if (!r.ok) return false
+      const data = await r.json()
+      if (!data.state || data.revision <= revision || writing || pending || flight) return false
+      adopt(data)
+      label(note || '已同步手机端操作 · 存档版本 '+revision)
+      return true
+    } catch { return false } finally { syncing = false }
+  }
 
   function legacy() {
     const raw = localStorage.getItem(key)
@@ -74,6 +99,16 @@ const saves = (() => {
           body:flight.body, keepalive:true,
           signal:AbortSignal.timeout(12000)
         })
+        if (r.status === 409 && !migrated) {
+          // Usually a phone command landed first. Keep M2's result and drop this local change.
+          const stale = flight
+          flight = null
+          pending = false
+          writing = false
+          if (await sync('手机端刚刚更新了进度，已同步（本机上一步未保存）')) return
+          flight = stale
+          writing = true
+        }
         if ([400,409,413].includes(r.status)) {
           conflict = true
           pending = false
@@ -104,6 +139,6 @@ const saves = (() => {
   window.addEventListener('beforeunload', e => {
     if (pending || writing || flight) { e.preventDefault(); e.returnValue = '' }
   })
-  return {open,save,local:()=>localOnly,idle:()=>!writing&&!pending&&!flight&&!conflict,revision:()=>revision,clock:()=>Date.now()+offset}
+  return {open,save,sync,onSync:f=>{synced=f},local:()=>localOnly,idle:()=>!writing&&!pending&&!flight&&!conflict,revision:()=>revision,clock:()=>Date.now()+offset}
 })()
 function save(){ saves.save() }

@@ -1,51 +1,20 @@
 'use strict'
-// Phones only queue commands; the display runs them through the same buttons and save path.
+// Phone commands settle on M2 (backend/rules.py). The display follows the saved revision
+// and only runs immersive mode, which has no save effect.
 let linkInfo=null, linkBusy=false, linkSeq=0
 const roleNames={view:'仅查看',control:'可操作'}
 function runCommand(c){
+ if(c.cmd!=='immerse')return '展示端版本较旧，请刷新页面'
  if(busy||(box.open&&!$('pairView')))return '展示端正忙，请稍后再试'
- if(c.cmd==='switch'){
-   if(!db.pets[c.arg])return '还没有孵化'+names[c.arg]
-   choose(c.arg)
-   return '已切换到'+names[c.arg]
- }
- if(c.cmd==='immerse'){
-   immerse()
-   return document.body.classList.contains('immersive')?'已进入沉浸陪伴':'已退出沉浸陪伴'
- }
- if(c.cmd==='trip'&&c.arg<0){
-   if(!p?.end)return '没有进行中的旅行'
-   if(saves.clock()<p.end)return '还在路上 · '+remain()
-   claim()
-   if(box.open)box.close()
-   return $('msg').textContent
- }
- if(['wish','scene','trip','game'].includes(c.cmd)){
-   if(!ready())return $('msg').textContent
-   const d=daily()
-   if(c.cmd==='wish'){
-     if(d.paid)return '今日心愿奖励已经领过啦'
-     if(d.list.length<3)return '今日心愿还差 '+(3-d.list.length)+' 项'
-     bonus()
-   }else if(c.cmd==='scene'){
-     if(c.arg<0){
-       if(d.scene==null){d.scene=Math.floor(Math.random()*3);d.extra=Math.random()<0.5;save()}
-       return '今日奇遇 · '+islandEvent(d)[0]
-     }
-     if(d.scene==null)return '先揭晓今日奇遇吧'
-     if(d.choice!=null)return '今天已经做过选择啦'
-     resolveScene(c.arg)
-   }else if(c.cmd==='trip')depart(c.arg)
-   else if(c.arg===0)starPairs.win()
-   else showerWin(Math.min(20,c.arg*2),Math.ceil(c.arg/3))
-   return $('msg').textContent
- }
- if(!p)return '还没有孵化星灵'
- if(p.end)return names[id]+'正在旅行，回来后再互动吧'
- const before=$('msg').textContent
- care(c.cmd==='feed'?'喂食':c.cmd==='pet'?'摸摸':p.sleep?'唤醒':'睡觉')
- return $('msg').textContent||before
+ immerse()
+ return document.body.classList.contains('immersive')?'已进入沉浸陪伴':'已退出沉浸陪伴'
 }
+saves.onSync(()=>{
+ refreshLife()
+ if(db.id!==id&&!busy&&!box.open)return choose(db.id,true)
+ p=db.pets[id]
+ if(!busy)draw()
+})
 async function linkPoll(){
  if(linkBusy||saves.local())return
  // Retry when the server was unreachable while the page loaded.
@@ -55,7 +24,10 @@ async function linkPoll(){
  try{
    const r=await fetch('/api/remote/inbox',{headers:{'X-Island':'1'},cache:'no-store',signal:AbortSignal.timeout(5000)})
    if(!r.ok)return
-   for(const c of await r.json()){
+   const mail=await r.json()
+   if(mail.revision>saves.revision()&&await saves.sync()&&mail.news.length)say('📱 '+mail.news[mail.news.length-1])
+   else if(db.id!==id&&!busy&&!box.open&&saves.idle())choose(db.id,true)
+   for(const c of mail.cmds){
      let msg
      try{msg=runCommand(c)}catch{msg='执行失败'}
      await fetch('/api/remote/done',{method:'POST',headers:{'X-Island':'1','Content-Type':'application/json'},
