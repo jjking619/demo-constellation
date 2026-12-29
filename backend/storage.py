@@ -122,6 +122,44 @@ def write(data):
         return revision+1
 
 
+def revision():
+    with closing(sqlite3.connect(FILE)) as conn:
+        row = conn.execute("SELECT revision FROM island WHERE slot=1").fetchone()
+    return row[0] if row else 0
+
+
+def act(settle):
+    """Apply settle(state, ms, now) -> (message, events) as one server-side transaction.
+    Exceptions roll back. Returns (revision, message)."""
+    now = datetime.now()
+    ms = int(now.timestamp() * 1000)
+    with closing(sqlite3.connect(FILE, timeout=10)) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("SELECT revision,state FROM island WHERE slot=1").fetchone()
+        if row is None:
+            raise LookupError("No save")
+        old = json.loads(row[1])
+        for pet in old['pets'].values():
+            life.advance(pet, ms)
+        state = json.loads(json.dumps(old))
+        message, events = settle(state, ms, now)
+        # Read-only outcomes (e.g. revealing an already shown event) must not bump the revision.
+        if state == old:
+            return row[0], message
+        if not valid(state):
+            raise ValueError("Invalid result")
+        check_rewards(old, state, events)
+        if not conn.execute("SELECT 1 FROM checkpoints WHERE kind='daily' AND substr(created,1,10)=?",
+                            (now.date().isoformat(),)).fetchone():
+            checkpoint(conn, 'daily')
+        conn.execute("""UPDATE island SET revision=revision+1,state=?,updated=CURRENT_TIMESTAMP
+            WHERE slot=1""", (json.dumps(state, ensure_ascii=False, allow_nan=False),))
+        life.record(conn, events, state['pets'], now)
+        for k, p in state['pets'].items():
+            life.daily(conn, k, p, now, state)
+        return row[0] + 1, message
+
+
 def observe(journal=False, background=False):
     now=datetime.now()
     with closing(sqlite3.connect(FILE)) as c, c:

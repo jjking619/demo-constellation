@@ -1,5 +1,6 @@
-"""Phone pairing. Phones never write the save; paired controllers only queue commands
-that the display page runs through its normal buttons and save path."""
+"""Phone pairing. Phones never write the save directly: paired controllers send commands
+that rules.py settles on the server, so the display page need not be open. Only immersive
+mode, a pure display effect, is queued for the display page."""
 from contextlib import closing
 from datetime import datetime
 import hashlib
@@ -9,6 +10,7 @@ import socket
 import sqlite3
 import threading
 import time
+import rules
 import storage
 
 ROLES = ("view", "control")
@@ -17,6 +19,9 @@ COMMANDS = ("feed", "pet", "sleep", "switch", "immerse", "wish", "scene", "trip"
 # 0-2 departs. game: 0 is a won pair round, 1-25 is stars caught in a 15 s shower.
 ARGS = {"switch": range(12), "scene": range(-1, 2), "trip": range(-1, 3), "game": range(26)}
 GAP = 8
+# A star shower lasts 15 s on the phone, so its rewards cannot arrive faster.
+SHOWER_GAP = 15
+SEEN = 64
 CODE_TTL = 120
 TRIES = 5
 QUEUE = 8
@@ -25,12 +30,16 @@ DISPLAY = 10
 ONLINE = 15
 
 lock = threading.Lock()
+# Serialises server-side commands so throttles and replays are checked against settled results.
+settle = threading.Lock()
 offer = None
 queue = []
 sent = {}
 results = {}
 active = {}
 played = {}
+seen = {}
+news = []
 display = 0.0
 serial = 0
 
@@ -143,8 +152,13 @@ def expire(now):
     queue[:] = [q for q in queue if now - q["at"] < STALE]
 
 
-def enqueue(dev, cmd, arg=None):
-    global serial
+def logged(device_id, number, cmd, msg):
+    log = results.setdefault(device_id, [])
+    log.append(dict(id=number, cmd=cmd, msg=msg[:80]))
+    del log[:-5]
+
+
+def enqueue(dev, cmd, arg=None, nonce=None):
     if dev["role"] != "control":
         raise PermissionError()
     if cmd not in COMMANDS:
@@ -154,21 +168,52 @@ def enqueue(dev, cmd, arg=None):
             raise ValueError()
     else:
         arg = None
+    if nonce is not None and (not isinstance(nonce, str) or not 1 <= len(nonce) <= 40):
+        raise ValueError()
+    with settle:
+        # A retried request (same nonce) gets the first answer instead of a second reward.
+        if nonce is not None and (dev["id"], nonce) in seen:
+            return seen[(dev["id"], nonce)]
+        result = run(dev, cmd, arg)
+        if nonce is not None:
+            seen[(dev["id"], nonce)] = result
+            while len(seen) > SEEN:
+                seen.pop(next(iter(seen)))
+        return result
+
+
+def run(dev, cmd, arg):
+    global serial
     now = time.monotonic()
-    with lock:
-        expire(now)
-        if now - display > DISPLAY:
-            return dict(error="展示端未打开星灵岛页面")
-        # Games are played on the phone, so throttle reward claims per device.
-        if cmd == "game" and now - played.get(dev["id"], -GAP) < GAP:
+    if cmd == "immerse":
+        with lock:
+            expire(now)
+            if now - display > DISPLAY:
+                return dict(error="沉浸陪伴需要展示端打开星灵岛页面")
+            if len(queue) >= QUEUE:
+                return dict(error="指令太多，请稍后再试")
+            serial += 1
+            queue.append(dict(id=serial, cmd=cmd, arg=arg, device=dev["id"], at=now))
+            return dict(id=serial)
+    # Games are played on the phone, so throttle reward claims per device.
+    if cmd == "game":
+        gap = SHOWER_GAP if arg else GAP
+        if now - played.get(dev["id"], -gap) < gap:
             return dict(error="休息一下再领奖励吧")
-        if len(queue) >= QUEUE:
-            return dict(error="指令太多，请稍后再试")
+    try:
+        revision, msg = storage.act(lambda state, ms, clock: rules.apply(state, cmd, arg, ms, clock))
+    except rules.Refused as refused:
+        return dict(error=str(refused))
+    except LookupError:
+        return dict(error="还没有孵化星灵")
+    with lock:
         if cmd == "game":
             played[dev["id"]] = now
         serial += 1
-        queue.append(dict(id=serial, cmd=cmd, arg=arg, device=dev["id"], at=now))
-        return dict(id=serial)
+        logged(dev["id"], serial, cmd, msg)
+        news.append(msg[:80])
+        del news[:-5]
+        return dict(id=serial, msg=msg, revision=revision)
 
 
 def inbox():
@@ -183,7 +228,10 @@ def inbox():
             sent[q["id"]] = (q["device"], q["cmd"])
         while len(sent) > 64:
             sent.pop(next(iter(sent)))
-    return [dict(id=q["id"], cmd=q["cmd"], arg=q["arg"]) for q in taken]
+        told = news[:]
+        news.clear()
+    return dict(cmds=[dict(id=q["id"], cmd=q["cmd"], arg=q["arg"]) for q in taken],
+                news=told, revision=storage.revision())
 
 
 def done(data):
@@ -192,9 +240,7 @@ def done(data):
     with lock:
         owner = sent.pop(data["id"], None)
         if owner:
-            log = results.setdefault(owner[0], [])
-            log.append(dict(id=data["id"], cmd=owner[1], msg=data["msg"][:80]))
-            del log[:-5]
+            logged(owner[0], data["id"], owner[1], data["msg"])
 
 
 def status(dev):
